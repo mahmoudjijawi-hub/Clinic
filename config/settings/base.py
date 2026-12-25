@@ -33,6 +33,13 @@ LOCAL_APPS = [
     "apps.subscriptions.apps.SubscriptionsConfig",
     "apps.dashboard.apps.DashboardConfig",
     "apps.patients.apps.PatientsConfig",
+    "apps.odontogram.apps.OdontogramConfig",
+    "apps.appointments.apps.AppointmentsConfig",
+    "apps.treatments.apps.TreatmentsConfig",
+    "apps.clinical.apps.ClinicalConfig",
+    "apps.billing.apps.BillingConfig",
+    "apps.operations.apps.OperationsConfig",
+    "apps.reports.apps.ReportsConfig",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
