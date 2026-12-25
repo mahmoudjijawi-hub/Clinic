@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}الأطباء والموظفون{% endblock %}
+
+{% block content %}
+{% include "components/breadcrumbs.html" with current_page="الأطباء والموظفون" %}
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">الأطباء والموظفون</h1>
+    <p class="page-subtitle">
+      {% if max_users %}
+        المستخدمون النشطون: <strong class="tabular-nums">{{ active_count }} / {{ max_users }}</strong> ضمن باقتك الحالية
+      {% else %}
+        إدارة حسابات الأطباء والموظفين وصلاحياتهم
+      {% endif %}
+    </p>
+  </div>
+  <div class="d-flex align-items-center gap-2 flex-wrap">
+    <a href="{% url 'accounts:permissions_matrix' %}" class="dc-btn dc-btn-outline">
+      <i data-lucide="shield"></i>
+      تخصيص الصلاحيات
+    </a>
+    <a href="{% url 'accounts:staff_create' %}" class="dc-btn dc-btn-primary">
+      <i data-lucide="user-plus"></i>
+      إضافة موظف
+    </a>
+  </div>
+</div>
+
+<!-- شريط البحث والتصفية -->
+<div class="dc-card mb-4">
+  <form method="get" class="row g-3 align-items-end">
+    <div class="col-md-5">
+      <label class="form-label" for="searchQ">بحث</label>
+      <input type="text" id="searchQ" name="q" value="{{ q }}" class="form-control-dc" placeholder="الاسم، البريد الإلكتروني، أو رقم الهاتف..." />
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" for="roleFilter">الدور الوظيفي</label>
+      <select id="roleFilter" name="role" class="form-control-dc">
+        <option value="">جميع الأدوار</option>
+        {% for val, label in roles %}
+        <option value="{{ val }}" {% if selected_role == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label" for="statusFilter">الحالة</label>
+      <select id="statusFilter" name="status" class="form-control-dc">
+        <option value="">الكل</option>
+        <option value="active" {% if selected_status == 'active' %}selected{% endif %}>نشط</option>
+        <option value="inactive" {% if selected_status == 'inactive' %}selected{% endif %}>معطل</option>
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="dc-btn dc-btn-primary w-100">تصفية</button>
+    </div>
+  </form>
+</div>
+
+<!-- جدول الموظفين -->
+<div class="dc-card p-0 overflow-hidden">
+  {% if page_obj.object_list %}
+  <div class="dc-table-wrap">
+    <table class="dc-table">
+      <thead>
+        <tr>
+          <th>الاسم</th>
+          <th>البريد الإلكتروني</th>
+          <th>الهاتف</th>
+          <th>الدور الوظيفي</th>
+          <th>الحالة</th>
+          <th>آخر دخول</th>
+          <th>إجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for member in page_obj %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div class="user-avatar" style="width:32px;height:32px;font-size:12px;">
+                {{ member.first_name|slice:":1" }}
+              </div>
+              <strong>{{ member.full_name }}</strong>
+            </div>
+          </td>
+          <td class="text-secondary">{{ member.email }}</td>
+          <td class="tabular-nums">{{ member.phone|default:"—" }}</td>
+          <td><span class="status-badge badge-info">{{ member.get_role_display }}</span></td>
+          <td>
+            {% if member.is_active %}
+              <span class="status-badge badge-success">نشط</span>
+            {% else %}
+              <span class="status-badge badge-danger">معطل</span>
+            {% endif %}
+          </td>
+          <td class="text-muted small">{{ member.last_login|date:"Y-m-d H:i"|default:"لم يسجل بعد" }}</td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <a href="{% url 'accounts:staff_edit' member.id %}" class="dc-btn dc-btn-outline dc-btn-sm">
+                <i data-lucide="pencil"></i>تعديل
+              </a>
+              {% if member.id != request.user.id %}
+              <form method="post" action="{% url 'accounts:staff_toggle_active' member.id %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="dc-btn dc-btn-outline dc-btn-sm">
+                  {% if member.is_active %}تعطيل{% else %}تفعيل{% endif %}
+                </button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="p-3">{% include "components/pagination.html" %}</div>
+  {% else %}
+    {% include "components/empty_state.html" with icon="users" title="لا يوجد موظفون مطابقون" desc="جرّب تغيير خيارات البحث أو أضف موظفاً جديداً للعيادة." %}
+  {% endif %}
+</div>
+{% endblock %}

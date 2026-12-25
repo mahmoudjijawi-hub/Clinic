@@ -41,7 +41,8 @@
         </div>
       </button>
       <ul class="dropdown-menu dropdown-menu-start">
-        <li><a class="dropdown-item" href="#"><i data-lucide="user" class="me-2" style="width:15px"></i>الملف الشخصي</a></li>
+        <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i data-lucide="user" class="me-2" style="width:15px"></i>الملف الشخصي</a></li>
+        <li><a class="dropdown-item" href="{% url 'accounts:change_password' %}"><i data-lucide="key-round" class="me-2" style="width:15px"></i>تغيير كلمة المرور</a></li>
         <li><hr class="dropdown-divider" /></li>
         <li>
           <form method="post" action="{% url 'dashboard:logout' %}">

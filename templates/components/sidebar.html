@@ -93,7 +93,7 @@
       <i data-lucide="truck"></i>
       <span class="nav-item-label">الموردون</span>
     </a>
-    <a href="#" class="nav-item-link {% if active_nav == 'staff' %}active{% endif %}">
+    <a href="{% url 'accounts:staff_list' %}" class="nav-item-link {% if active_nav == 'staff' %}active{% endif %}">
       <i data-lucide="user-cog"></i>
       <span class="nav-item-label">الأطباء والموظفون</span>
     </a>
@@ -111,11 +111,11 @@
       <i data-lucide="bar-chart-3"></i>
       <span class="nav-item-label">التقارير والإحصائيات</span>
     </a>
-    <a href="#" class="nav-item-link {% if active_nav == 'settings' %}active{% endif %}">
+    <a href="{% url 'accounts:clinic_settings' %}" class="nav-item-link {% if active_nav == 'settings' %}active{% endif %}">
       <i data-lucide="settings"></i>
       <span class="nav-item-label">إعدادات العيادة</span>
     </a>
-    <a href="#" class="nav-item-link {% if active_nav == 'subscription' %}active{% endif %}">
+    <a href="{% url 'accounts:subscription_info' %}" class="nav-item-link {% if active_nav == 'subscription' %}active{% endif %}">
       <i data-lucide="crown"></i>
       <span class="nav-item-label">الاشتراك الحالي</span>
     </a>

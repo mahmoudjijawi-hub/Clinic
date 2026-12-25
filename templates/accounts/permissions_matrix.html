@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}تخصيص الصلاحيات{% endblock %}
+
+{% block content %}
+{% include "components/breadcrumbs.html" with current_page="تخصيص الصلاحيات" %}
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">صلاحيات الأدوار داخل العيادة</h1>
+    <p class="page-subtitle">تحكم بالصلاحيات المسموحة لكل دور وظيفي في عيادتك (تُطبَّق من جهة Backend)</p>
+  </div>
+  <a href="{% url 'accounts:staff_list' %}" class="dc-btn dc-btn-outline">
+    <i data-lucide="arrow-right"></i>
+    رجوع للموظفين
+  </a>
+</div>
+
+<form method="post">
+  {% csrf_token %}
+  <div class="dc-card p-0 overflow-hidden mb-4">
+    <div class="dc-table-wrap">
+      <table class="dc-table">
+        <thead>
+          <tr>
+            <th style="min-width: 240px;">الصلاحية</th>
+            {% for role_code, role_label in roles %}
+            <th class="text-center">{{ role_label }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for group in groups_data %}
+          <tr>
+            <td colspan="10" style="background: var(--bg-surface-muted); font-weight: 700; color: var(--color-primary);">
+              {{ group.title }}
+            </td>
+          </tr>
+          {% for row in group.rows %}
+          <tr>
+            <td>
+              <div class="fw-medium">{{ row.label }}</div>
+              <div class="text-muted" style="font-size:11px;"><code>{{ row.code }}</code></div>
+            </td>
+            {% for cell in row.cells %}
+            <td class="text-center">
+              <input
+                type="checkbox"
+                class="form-check-input"
+                name="{{ cell.field_name }}"
+                {% if cell.checked %}checked{% endif %}
+                style="width:18px;height:18px;cursor:pointer;"
+              />
+            </td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <button type="submit" class="dc-btn dc-btn-primary">
+    <i data-lucide="save"></i>
+    حفظ جميع الصلاحيات
+  </button>
+</form>
+{% endblock %}

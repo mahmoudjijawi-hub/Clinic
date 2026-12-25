@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}الملف الشخصي{% endblock %}
+
+{% block content %}
+{% include "components/breadcrumbs.html" with current_page="الملف الشخصي" %}
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">الملف الشخصي</h1>
+    <p class="page-subtitle">تحديث معلومات حسابك وإعدادات الأمان</p>
+  </div>
+  <a href="{% url 'accounts:change_password' %}" class="dc-btn dc-btn-outline">
+    <i data-lucide="key-round"></i>
+    تغيير كلمة المرور
+  </a>
+</div>
+
+<div class="dashboard-grid-2-1">
+  <div class="dc-card">
+    <h2 class="dc-card-title mb-4">البيانات الشخصية</h2>
+    <form method="post">
+      {% csrf_token %}
+      <div class="row g-3">
+        {% for field in form %}
+        <div class="col-md-6">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% for error in field.errors %}
+            <div class="text-danger small mt-1">{{ error }}</div>
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+      <button type="submit" class="dc-btn dc-btn-primary mt-4">
+        <i data-lucide="save"></i>
+        حفظ التعديلات
+      </button>
+    </form>
+  </div>
+
+  <div class="dc-card">
+    <h2 class="dc-card-title mb-3">معلومات الحساب</h2>
+    <div class="alert-list">
+      <div class="alert-row">
+        <span class="text-secondary small">البريد الإلكتروني</span>
+        <strong class="small">{{ request.user.email }}</strong>
+      </div>
+      <div class="alert-row">
+        <span class="text-secondary small">الدور الوظيفي</span>
+        <span class="status-badge badge-info">{{ request.user.get_role_display }}</span>
+      </div>
+      <div class="alert-row">
+        <span class="text-secondary small">آخر دخول</span>
+        <span class="small tabular-nums">{{ request.user.last_login|date:"Y-m-d H:i"|default:"الآن" }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}الاشتراك الحالي{% endblock %}
+
+{% block content %}
+{% include "components/breadcrumbs.html" with current_page="الاشتراك الحالي" %}
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">الاشتراك الحالي</h1>
+    <p class="page-subtitle">تفاصيل باقتك وحدود الاستخدام وسجل الدفعات</p>
+  </div>
+</div>
+
+{% if subscription %}
+<div class="dashboard-grid-1-1">
+  <div class="dc-card">
+    <div class="dc-card-header">
+      <div>
+        <h2 class="dc-card-title">{{ subscription.plan.name }}</h2>
+        <p class="dc-card-subtitle">دورة الفوترة: {{ subscription.get_billing_cycle_display }}</p>
+      </div>
+      <span class="status-badge {% if subscription.allows_write_access %}badge-success{% else %}badge-danger{% endif %}">
+        {{ subscription.get_status_display }}
+      </span>
+    </div>
+
+    <div class="alert-list">
+      <div class="alert-row">
+        <span class="text-secondary small">تاريخ البداية</span>
+        <strong class="tabular-nums small">{{ subscription.start_date }}</strong>
+      </div>
+      <div class="alert-row">
+        <span class="text-secondary small">تاريخ الانتهاء</span>
+        <strong class="tabular-nums small">{{ subscription.end_date }}</strong>
+      </div>
+      <div class="alert-row">
+        <span class="text-secondary small">السعر الشهري / السنوي</span>
+        <strong class="tabular-nums small">{{ subscription.plan.monthly_price }} / {{ subscription.plan.yearly_price }} {{ subscription.plan.currency }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="dc-card">
+    <h2 class="dc-card-title mb-4">حدود الاستخدام</h2>
+
+    <div class="mb-4">
+      <div class="d-flex justify-content-between small mb-2">
+        <span class="text-secondary">المستخدمون النشطون</span>
+        <strong class="tabular-nums">{{ users_used }} / {{ max_users }}</strong>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" style="width: {{ users_pct }}%; background: var(--color-primary);"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="d-flex justify-content-between small mb-2">
+        <span class="text-secondary">الأطباء</span>
+        <strong class="tabular-nums">{{ doctors_used }} / {{ max_doctors }}</strong>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" style="width: {{ doctors_pct }}%; background: var(--color-secondary);"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="dc-card p-0 overflow-hidden">
+  <div class="p-4 border-bottom" style="border-color: var(--border-color) !important;">
+    <h2 class="dc-card-title">سجل دفعات الاشتراك</h2>
+  </div>
+  {% if payments %}
+  <div class="dc-table-wrap">
+    <table class="dc-table">
+      <thead>
+        <tr>
+          <th>التاريخ</th>
+          <th>المبلغ</th>
+          <th>طريقة الدفع</th>
+          <th>رقم العملية</th>
+          <th>الحالة</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for pay in payments %}
+        <tr>
+          <td class="tabular-nums">{{ pay.paid_at|date:"Y-m-d H:i" }}</td>
+          <td class="tabular-nums fw-semibold">{{ pay.amount }} {{ pay.currency }}</td>
+          <td>{{ pay.payment_method }}</td>
+          <td>{{ pay.reference_number|default:"—" }}</td>
+          <td>
+            {% if pay.is_approved %}
+              <span class="status-badge badge-success">معتمدة</span>
+            {% else %}
+              <span class="status-badge badge-warning">قيد المراجعة</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    {% include "components/empty_state.html" with icon="receipt" title="لا توجد دفعات اشتراك مسجلة" desc="أنت حالياً ضمن الفترة التجريبية." %}
+  {% endif %}
+</div>
+{% else %}
+  <div class="dc-card">
+    {% include "components/empty_state.html" with icon="crown" title="لا يوجد اشتراك حالي" desc="تواصل مع إدارة المنصة لتفعيل باقة لعيادتك." %}
+  </div>
+{% endif %}
+{% endblock %}
