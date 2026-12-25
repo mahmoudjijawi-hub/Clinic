@@ -1,0 +1,123 @@
+<aside class="app-sidebar" aria-label="القائمة الجانبية">
+  <div class="sidebar-brand">
+    <div class="brand-mark">
+      <i data-lucide="stethoscope"></i>
+    </div>
+    <div class="brand-text">
+      <span class="brand-name">DentalCare SaaS</span>
+      <span class="brand-sub">إدارة عيادات الأسنان</span>
+    </div>
+  </div>
+
+  {% if current_clinic %}
+  <div class="sidebar-clinic-card">
+    <div class="clinic-avatar">
+      <i data-lucide="building-2"></i>
+    </div>
+    <div class="clinic-meta">
+      <span class="clinic-meta-name">{{ current_clinic.clinic_name }}</span>
+      <span class="clinic-meta-loc">{{ current_clinic.city|default:current_clinic.country }}</span>
+    </div>
+  </div>
+  {% endif %}
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">الإدارة</div>
+    <a href="{% url 'dashboard:index' %}" class="nav-item-link {% if active_nav == 'dashboard' %}active{% endif %}">
+      <i data-lucide="layout-dashboard"></i>
+      <span class="nav-item-label">لوحة التحكم</span>
+    </a>
+    <a href="#" class="nav-item-link {% if active_nav == 'patients' %}active{% endif %}">
+      <i data-lucide="users"></i>
+      <span class="nav-item-label">المرضى</span>
+    </a>
+    <a href="#" class="nav-item-link {% if active_nav == 'appointments' %}active{% endif %}">
+      <i data-lucide="calendar-days"></i>
+      <span class="nav-item-label">المواعيد</span>
+    </a>
+    <a href="#" class="nav-item-link {% if active_nav == 'waiting_list' %}active{% endif %}">
+      <i data-lucide="clock-3"></i>
+      <span class="nav-item-label">قائمة الانتظار</span>
+    </a>
+
+    <div class="nav-section-label">القسم الطبي</div>
+    <a href="#" class="nav-item-link {% if active_nav == 'odontogram' %}active{% endif %}">
+      <i data-lucide="scan-line"></i>
+      <span class="nav-item-label">خريطة الأسنان</span>
+    </a>
+    <a href="#" class="nav-item-link {% if active_nav == 'treatments' %}active{% endif %}">
+      <i data-lucide="clipboard-list"></i>
+      <span class="nav-item-label">خطط العلاج</span>
+    </a>
+    <a href="#" class="nav-item-link {% if active_nav == 'visits' %}active{% endif %}">
+      <i data-lucide="stethoscope"></i>
+      <span class="nav-item-label">الزيارات والجلسات</span>
+    </a>
+    <a href="#" class="nav-item-link {% if active_nav == 'radiology' %}active{% endif %}">
+      <i data-lucide="image"></i>
+      <span class="nav-item-label">الأشعة والصور</span>
+    </a>
+    <a href="#" class="nav-item-link {% if active_nav == 'prescriptions' %}active{% endif %}">
+      <i data-lucide="pill"></i>
+      <span class="nav-item-label">الوصفات الطبية</span>
+    </a>
+
+    <div class="nav-section-label">القسم المالي</div>
+    <a href="#" class="nav-item-link {% if active_nav == 'invoices' %}active{% endif %}">
+      <i data-lucide="file-text"></i>
+      <span class="nav-item-label">الفواتير</span>
+    </a>
+    <a href="#" class="nav-item-link {% if active_nav == 'payments' %}active{% endif %}">
+      <i data-lucide="credit-card"></i>
+      <span class="nav-item-label">المدفوعات</span>
+    </a>
+    <a href="#" class="nav-item-link {% if active_nav == 'expenses' %}active{% endif %}">
+      <i data-lucide="wallet"></i>
+      <span class="nav-item-label">المصاريف</span>
+    </a>
+    <a href="#" class="nav-item-link {% if active_nav == 'services' %}active{% endif %}">
+      <i data-lucide="tags"></i>
+      <span class="nav-item-label">الخدمات والأسعار</span>
+    </a>
+
+    <div class="nav-section-label">إدارة العيادة</div>
+    <a href="#" class="nav-item-link {% if active_nav == 'inventory' %}active{% endif %}">
+      <i data-lucide="package"></i>
+      <span class="nav-item-label">المخزون</span>
+    </a>
+    <a href="#" class="nav-item-link {% if active_nav == 'labs' %}active{% endif %}">
+      <i data-lucide="flask-conical"></i>
+      <span class="nav-item-label">المختبرات</span>
+    </a>
+    <a href="#" class="nav-item-link {% if active_nav == 'suppliers' %}active{% endif %}">
+      <i data-lucide="truck"></i>
+      <span class="nav-item-label">الموردون</span>
+    </a>
+    <a href="#" class="nav-item-link {% if active_nav == 'staff' %}active{% endif %}">
+      <i data-lucide="user-cog"></i>
+      <span class="nav-item-label">الأطباء والموظفون</span>
+    </a>
+    <a href="#" class="nav-item-link {% if active_nav == 'equipment' %}active{% endif %}">
+      <i data-lucide="armchair"></i>
+      <span class="nav-item-label">الكراسي والأجهزة</span>
+    </a>
+    <a href="#" class="nav-item-link {% if active_nav == 'sterilization' %}active{% endif %}">
+      <i data-lucide="shield-check"></i>
+      <span class="nav-item-label">التعقيم</span>
+    </a>
+
+    <div class="nav-section-label">التقارير والإعدادات</div>
+    <a href="#" class="nav-item-link {% if active_nav == 'reports' %}active{% endif %}">
+      <i data-lucide="bar-chart-3"></i>
+      <span class="nav-item-label">التقارير والإحصائيات</span>
+    </a>
+    <a href="#" class="nav-item-link {% if active_nav == 'settings' %}active{% endif %}">
+      <i data-lucide="settings"></i>
+      <span class="nav-item-label">إعدادات العيادة</span>
+    </a>
+    <a href="#" class="nav-item-link {% if active_nav == 'subscription' %}active{% endif %}">
+      <i data-lucide="crown"></i>
+      <span class="nav-item-label">الاشتراك الحالي</span>
+    </a>
+  </nav>
+</aside>

@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+{% block title %}لوحة تحكم العيادة{% endblock %}
+
+{% block content %}
+{% include "components/breadcrumbs.html" with current_page="لوحة التحكم" %}
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">مرحباً، {{ request.user.first_name|default:"دكتور" }}</h1>
+    <p class="page-subtitle">
+      {% if current_clinic %}
+        ملخص أداء {{ current_clinic.clinic_name }} — {{ today|date:"l، j F Y" }}
+      {% else %}
+        نظرة عامة على المنصة — {{ today|date:"l، j F Y" }}
+      {% endif %}
+    </p>
+  </div>
+  <div class="d-flex align-items-center gap-2 flex-wrap">
+    <button type="button" class="dc-btn dc-btn-outline" onclick="window.print()">
+      <i data-lucide="printer"></i>
+      طباعة الملخص
+    </button>
+    <a href="#" class="dc-btn dc-btn-primary">
+      <i data-lucide="calendar-plus"></i>
+      حجز موعد جديد
+    </a>
+  </div>
+</div>
+
+<!-- إجراءات سريعة (مستوحاة من denpro) -->
+<section class="quick-actions-grid" aria-label="إجراءات سريعة">
+  <a href="#" class="qa-card" style="--qa-bg: var(--qa-blue-bg); --qa-fg: var(--qa-blue-fg);">
+    <span class="qa-icon"><i data-lucide="user-plus"></i></span>
+    <span>إضافة مريض</span>
+  </a>
+  <a href="#" class="qa-card" style="--qa-bg: var(--qa-purple-bg); --qa-fg: var(--qa-purple-fg);">
+    <span class="qa-icon"><i data-lucide="calendar-plus"></i></span>
+    <span>حجز موعد</span>
+  </a>
+  <a href="#" class="qa-card" style="--qa-bg: var(--qa-teal-bg); --qa-fg: var(--qa-teal-fg);">
+    <span class="qa-icon"><i data-lucide="clipboard-plus"></i></span>
+    <span>خطة علاج</span>
+  </a>
+  <a href="#" class="qa-card" style="--qa-bg: var(--qa-amber-bg); --qa-fg: var(--qa-amber-fg);">
+    <span class="qa-icon"><i data-lucide="file-plus-2"></i></span>
+    <span>إنشاء فاتورة</span>
+  </a>
+  <a href="#" class="qa-card" style="--qa-bg: var(--qa-emerald-bg); --qa-fg: var(--qa-emerald-fg);">
+    <span class="qa-icon"><i data-lucide="banknote"></i></span>
+    <span>تسجيل دفعة</span>
+  </a>
+  <a href="#" class="qa-card" style="--qa-bg: var(--qa-rose-bg); --qa-fg: var(--qa-rose-fg);">
+    <span class="qa-icon"><i data-lucide="receipt"></i></span>
+    <span>إضافة مصروف</span>
+  </a>
+</section>
+
+<!-- بطاقات الإحصائيات الأساسية KPI (مرتبطة ببيانات قاعدة البيانات الحقيقية) -->
+<section class="kpi-grid" aria-label="مؤشرات الأداء الرئيسية">
+  {% include "components/stat_card.html" with label="إجمالي المستخدمين بالعيادة" value=stats.team_count icon="users" accent="var(--color-primary)" bg="var(--color-primary-soft)" note="بيانات فعلية من PostgreSQL" %}
+  {% include "components/stat_card.html" with label="المرضى المسجلون" value=stats.patients_count icon="heart-pulse" accent="var(--color-secondary)" bg="var(--color-secondary-soft)" note="يُفعّل في المرحلة السادسة" %}
+  {% include "components/stat_card.html" with label="مواعيد اليوم" value=stats.today_appointments icon="calendar-days" accent="var(--color-purple)" bg="var(--color-purple-soft)" note="يُفعّل في المرحلة السابعة" %}
+  {% include "components/stat_card.html" with label="الإيرادات الشهرية" value=stats.monthly_revenue icon="wallet" accent="var(--color-success)" bg="var(--color-success-soft)" note="يُفعّل في المرحلة الحادية عشرة" %}
+</section>
+
+<!-- شبكة التحليلات الرئيسية -->
+<section class="dashboard-grid-2-1">
+  <div class="dc-card">
+    <div class="dc-card-header">
+      <div>
+        <h2 class="dc-card-title">التدفق المالي (الإيرادات مقابل المصاريف)</h2>
+        <p class="dc-card-subtitle">سيُملأ تلقائياً من جداول الفواتير والمدفوعات والمصاريف</p>
+      </div>
+      <span class="status-badge badge-info">آخر 6 أشهر</span>
+    </div>
+    <div style="height: 270px; position: relative;">
+      <canvas id="cashflowChart"></canvas>
+    </div>
+  </div>
+
+  <div class="dc-card">
+    <div class="dc-card-header">
+      <div>
+        <h2 class="dc-card-title">الدخل والمصاريف</h2>
+        <p class="dc-card-subtitle">ملخص الفترة الحالية</p>
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <div class="d-flex justify-content-between mb-2 small">
+        <span class="text-secondary">الإيرادات</span>
+        <strong class="tabular-nums">{{ stats.monthly_revenue }}</strong>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" style="width: 0%; background: var(--color-info);"></div>
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <div class="d-flex justify-content-between mb-2 small">
+        <span class="text-secondary">المصاريف</span>
+        <strong class="tabular-nums">{{ stats.monthly_expenses }}</strong>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" style="width: 0%; background: var(--color-warning);"></div>
+      </div>
+    </div>
+
+    <div class="alert-row mt-4">
+      <div class="alert-row-main">
+        <div class="alert-row-icon" style="background: var(--color-success-soft); color: var(--color-success-text);">
+          <i data-lucide="trending-up"></i>
+        </div>
+        <div>
+          <div class="alert-row-title">صافي الربح</div>
+          <div class="alert-row-desc">الإيرادات − المصاريف</div>
+        </div>
+      </div>
+      <strong class="tabular-nums">{{ stats.net_profit }}</strong>
+    </div>
+  </div>
+</section>
+
+<!-- المواعيد والتنبيهات -->
+<section class="dashboard-grid-1-1">
+  <div class="dc-card">
+    <div class="dc-card-header">
+      <div>
+        <h2 class="dc-card-title">المواعيد القادمة اليوم</h2>
+        <p class="dc-card-subtitle">مرتبطة بجدول المواعيد للعيادة الحالية فقط</p>
+      </div>
+      <a href="#" class="dc-btn dc-btn-outline dc-btn-sm">عرض الكل</a>
+    </div>
+    {% include "components/empty_state.html" with icon="calendar-x-2" title="لا توجد مواعيد مسجلة اليوم" desc="ستظهر مواعيد اليوم وقائمة الانتظار فور ربط تطبيق المواعيد في المرحلة السابعة." %}
+  </div>
+
+  <div class="dc-card">
+    <div class="dc-card-header">
+      <div>
+        <h2 class="dc-card-title">تنبيهات العيادة والاشتراك</h2>
+        <p class="dc-card-subtitle">المخزون، المختبرات، وحالة الباقة</p>
+      </div>
+    </div>
+    <div class="alert-list">
+      {% if current_subscription %}
+      <div class="alert-row">
+        <div class="alert-row-main">
+          <div class="alert-row-icon" style="background: var(--color-primary-soft); color: var(--color-primary);">
+            <i data-lucide="crown"></i>
+          </div>
+          <div>
+            <div class="alert-row-title">الباقة الحالية: {{ current_subscription.plan.name }}</div>
+            <div class="alert-row-desc">تنتهي في {{ current_subscription.end_date }}</div>
+          </div>
+        </div>
+        <span class="status-badge {% if current_subscription.allows_write_access %}badge-success{% else %}badge-danger{% endif %}">
+          {{ current_subscription.get_status_display }}
+        </span>
+      </div>
+      {% else %}
+      {% include "components/empty_state.html" with icon="bell-off" title="لا توجد تنبيهات نشطة" desc="العيادة جاهزة للبدء بإضافة البيانات." %}
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const canvas = document.getElementById("cashflowChart");
+    if (!canvas || !window.Chart) return;
+
+    const getPalette = () => {
+      const dark = document.documentElement.getAttribute("data-theme") === "dark";
+      return {
+        grid: dark ? "rgba(148,163,184,0.12)" : "rgba(15,23,42,0.06)",
+        tick: dark ? "#94A3B8" : "#64748B",
+      };
+    };
+
+    const labels = {{ chart_labels|safe }};
+    const revenueData = {{ chart_revenue|safe }};
+    const expensesData = {{ chart_expenses|safe }};
+    const palette = getPalette();
+
+    const chart = new Chart(canvas, {
+      type: "bar",
+      data: {
+        labels,
+        datasets: [
+          {
+            label: "الإيرادات",
+            data: revenueData,
+            backgroundColor: "#2F6BFF",
+            borderRadius: 6,
+            barPercentage: 0.55,
+          },
+          {
+            label: "المصاريف",
+            data: expensesData,
+            backgroundColor: "#CBD5E1",
+            borderRadius: 6,
+            barPercentage: 0.55,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: "top", align: "end" },
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: palette.tick } },
+          y: { beginAtZero: true, grid: { color: palette.grid }, ticks: { color: palette.tick } },
+        },
+      },
+    });
+
+    document.addEventListener("dc-theme-changed", () => {
+      const p = getPalette();
+      chart.options.scales.x.ticks.color = p.tick;
+      chart.options.scales.y.ticks.color = p.tick;
+      chart.options.scales.y.grid.color = p.grid;
+      chart.update();
+    });
+  });
+</script>
+{% endblock %}

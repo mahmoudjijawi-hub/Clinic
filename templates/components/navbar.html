@@ -1,0 +1,57 @@
+<header class="app-navbar">
+  <div class="navbar-right">
+    <button type="button" class="icon-btn" id="sidebarToggleBtn" title="طي أو فتح القائمة" aria-label="طي أو فتح القائمة">
+      <i data-lucide="panel-right"></i>
+    </button>
+
+    <div class="search-box">
+      <i data-lucide="search" class="search-icon"></i>
+      <input type="search" id="globalSearchInput" placeholder="ابحث عن مريض، موعد، فاتورة..." aria-label="بحث شامل" />
+      <span class="search-kbd">Ctrl+K</span>
+    </div>
+  </div>
+
+  <div class="navbar-left">
+    {% if current_subscription %}
+    <span class="status-badge {% if current_subscription.allows_write_access %}badge-success{% else %}badge-danger{% endif %}">
+      {{ current_subscription.plan.name }} — {{ current_subscription.get_status_display }}
+    </span>
+    {% endif %}
+
+    <button type="button" class="icon-btn" id="themeToggleBtn" title="تبديل الوضع الليلي / النهاري" aria-label="تبديل الثيم">
+      <i data-lucide="moon"></i>
+    </button>
+
+    <button type="button" class="icon-btn" title="الإشعارات" aria-label="الإشعارات">
+      <i data-lucide="bell"></i>
+    </button>
+
+    <div class="dropdown">
+      <button type="button" class="user-menu-btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+        <div class="user-avatar">
+          {% if request.user.is_authenticated %}
+            {{ request.user.first_name|slice:":1" }}
+          {% else %}
+            ؟
+          {% endif %}
+        </div>
+        <div class="user-info">
+          <span class="user-name">{{ request.user.full_name|default:request.user.email }}</span>
+          <span class="user-role">{{ request.user.get_role_display }}</span>
+        </div>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-start">
+        <li><a class="dropdown-item" href="#"><i data-lucide="user" class="me-2" style="width:15px"></i>الملف الشخصي</a></li>
+        <li><hr class="dropdown-divider" /></li>
+        <li>
+          <form method="post" action="{% url 'dashboard:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="dropdown-item text-danger">
+              <i data-lucide="log-out" class="me-2" style="width:15px"></i>تسجيل الخروج
+            </button>
+          </form>
+        </li>
+      </ul>
+    </div>
+  </div>
+</header>

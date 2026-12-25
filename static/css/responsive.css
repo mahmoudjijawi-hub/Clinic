@@ -1,0 +1,59 @@
+/* ==========================================================================
+   Responsive Breakpoints (Desktop / Tablet / Mobile)
+   ========================================================================== */
+
+@media (max-width: 1280px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .quick-actions-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .dashboard-grid-2-1 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 992px) {
+  .app-sidebar {
+    transform: translateX(100%);
+    width: var(--sidebar-width) !important;
+  }
+  .app-shell.sidebar-mobile-open .app-sidebar {
+    transform: translateX(0);
+  }
+  .app-shell.sidebar-mobile-open .sidebar-backdrop {
+    display: block;
+  }
+  .app-main {
+    margin-right: 0 !important;
+  }
+  .search-box {
+    width: 200px;
+  }
+  .dashboard-grid-1-1 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .app-content {
+    padding: var(--space-4);
+  }
+  .app-navbar {
+    padding: 0 var(--space-4);
+  }
+  .search-box,
+  .user-info {
+    display: none;
+  }
+  .kpi-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .quick-actions-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .page-title {
+    font-size: var(--fs-xl);
+  }
+}

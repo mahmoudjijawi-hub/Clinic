@@ -1,0 +1,33 @@
+# الإطار الأساسي
+Django==5.2
+djangorestframework==3.16.0
+django-filter==25.1
+django-cors-headers==4.7.0
+drf-spectacular==0.28.0
+python-decouple==3.8
+
+# قاعدة البيانات
+psycopg[binary]==3.2.6
+
+# المهام الخلفية والجدولة
+celery==5.4.0
+redis==5.2.1
+django-celery-beat==2.7.0
+
+# خادم الإنتاج والملفات الثابتة
+gunicorn==23.0.0
+whitenoise==6.9.0
+
+# معالجة الصور والملفات والتقارير
+Pillow==11.1.0
+openpyxl==3.1.5
+WeasyPrint==65.0
+
+# تخزين S3 في بيئة الإنتاج (اختياري)
+django-storages==1.14.6
+boto3==1.37.0
+
+# الاختبارات
+pytest==8.3.5
+pytest-django==4.10.0
+factory-boy==3.3.3

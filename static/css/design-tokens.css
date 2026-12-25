@@ -1,0 +1,172 @@
+/* ==========================================================================
+   Dental Clinic Management SaaS — Design Tokens
+   مستخرج من تحليل الـ 15 صورة مرجعية (الوضع الفاتح Dentlo/Zendenta/denpro
+   والوضع الداكن Smile360/Demo Clinic/DentaCare Pro) مع دعم كامل للغة العربية RTL.
+   ========================================================================== */
+
+:root {
+  /* الألوان الأساسية */
+  --color-primary: #2F6BFF;
+  --color-primary-hover: #1E54E0;
+  --color-primary-soft: #EEF3FF;
+  --color-primary-border: #C7D7FE;
+
+  --color-secondary: #0E6B73;
+  --color-secondary-soft: #E8F5F6;
+
+  /* ألوان الخلفيات والأسطح (Light Mode) */
+  --bg-canvas: #F5F7FB;
+  --bg-surface: #FFFFFF;
+  --bg-surface-muted: #F8FAFC;
+  --bg-sidebar: #FFFFFF;
+  --bg-navbar: #FFFFFF;
+  --bg-hover: #F1F5F9;
+
+  /* ألوان النصوص */
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #94A3B8;
+  --text-inverse: #FFFFFF;
+
+  /* الحدود والفواصل */
+  --border-color: #E7ECF3;
+  --border-strong: #CBD5E1;
+
+  /* ألوان الحالات الدلالية */
+  --color-success: #12B76A;
+  --color-success-soft: #ECFDF3;
+  --color-success-text: #027A48;
+
+  --color-warning: #F79009;
+  --color-warning-soft: #FFFAEB;
+  --color-warning-text: #B54708;
+
+  --color-danger: #F04438;
+  --color-danger-soft: #FEF3F2;
+  --color-danger-text: #B42318;
+
+  --color-info: #0BA5EC;
+  --color-info-soft: #F0F9FF;
+  --color-info-text: #026AA2;
+
+  --color-purple: #7A5AF8;
+  --color-purple-soft: #F4F3FF;
+  --color-purple-text: #5925DC;
+
+  /* ألوان الإجراءات السريعة (Pastel Cards مستوحاة من denpro) */
+  --qa-blue-bg: #EEF4FF;
+  --qa-blue-fg: #2F6BFF;
+  --qa-purple-bg: #F4F3FF;
+  --qa-purple-fg: #7A5AF8;
+  --qa-teal-bg: #E8F7F4;
+  --qa-teal-fg: #0D9488;
+  --qa-amber-bg: #FFF8EB;
+  --qa-amber-fg: #D97706;
+  --qa-rose-bg: #FFF1F2;
+  --qa-rose-fg: #E11D48;
+  --qa-emerald-bg: #ECFDF5;
+  --qa-emerald-fg: #059669;
+
+  /* الخطوط والأحجام */
+  --font-family-sans: "IBM Plex Sans Arabic", "Cairo", "Tajawal", system-ui, -apple-system, sans-serif;
+  --fs-xs: 0.75rem;      /* 12px */
+  --fs-sm: 0.8125rem;    /* 13px */
+  --fs-base: 0.875rem;   /* 14px */
+  --fs-md: 0.9375rem;    /* 15px */
+  --fs-lg: 1.0625rem;    /* 17px */
+  --fs-xl: 1.25rem;      /* 20px */
+  --fs-2xl: 1.5rem;      /* 24px */
+  --fs-3xl: 1.75rem;     /* 28px */
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* المسافات */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  /* الزوايا */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+
+  /* الظلال */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 8px 20px rgba(15, 23, 42, 0.08);
+  --shadow-focus: 0 0 0 3px rgba(47, 107, 255, 0.18);
+
+  /* أبعاد التخطيط */
+  --sidebar-width: 268px;
+  --sidebar-collapsed-width: 78px;
+  --navbar-height: 68px;
+  --icon-sm: 16px;
+  --icon-md: 19px;
+  --icon-lg: 22px;
+
+  /* الانتقالات */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base: 220ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* الوضع الداكن (مستوحى من Smile360 Dark & Demo Clinic Dark) */
+[data-theme="dark"] {
+  --color-primary: #3B82F6;
+  --color-primary-hover: #2563EB;
+  --color-primary-soft: rgba(59, 130, 246, 0.16);
+  --color-primary-border: rgba(59, 130, 246, 0.35);
+
+  --color-secondary: #14B8A6;
+  --color-secondary-soft: rgba(20, 184, 166, 0.14);
+
+  --bg-canvas: #0F141D;
+  --bg-surface: #181F2B;
+  --bg-surface-muted: #131924;
+  --bg-sidebar: #131923;
+  --bg-navbar: #131923;
+  --bg-hover: #202938;
+
+  --text-primary: #F1F5F9;
+  --text-secondary: #CBD5E1;
+  --text-muted: #7C8CA4;
+
+  --border-color: #253042;
+  --border-strong: #334155;
+
+  --color-success-soft: rgba(18, 183, 106, 0.14);
+  --color-success-text: #4ADE80;
+  --color-warning-soft: rgba(247, 144, 9, 0.15);
+  --color-warning-text: #FBBF24;
+  --color-danger-soft: rgba(240, 68, 56, 0.15);
+  --color-danger-text: #F87171;
+  --color-info-soft: rgba(11, 165, 236, 0.15);
+  --color-info-text: #38BDF8;
+  --color-purple-soft: rgba(122, 90, 248, 0.16);
+  --color-purple-text: #A78BFA;
+
+  --qa-blue-bg: rgba(59, 130, 246, 0.14);
+  --qa-blue-fg: #60A5FA;
+  --qa-purple-bg: rgba(139, 92, 246, 0.14);
+  --qa-purple-fg: #A78BFA;
+  --qa-teal-bg: rgba(20, 184, 166, 0.14);
+  --qa-teal-fg: #2DD4BF;
+  --qa-amber-bg: rgba(245, 158, 11, 0.14);
+  --qa-amber-fg: #FBBF24;
+  --qa-rose-bg: rgba(244, 63, 94, 0.14);
+  --qa-rose-fg: #FB7185;
+  --qa-emerald-bg: rgba(16, 185, 129, 0.14);
+  --qa-emerald-fg: #34D399;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.45);
+}

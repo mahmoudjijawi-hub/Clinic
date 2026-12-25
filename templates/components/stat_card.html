@@ -1,0 +1,19 @@
+<div class="dc-card stat-card" style="--stat-accent: {{ accent|default:'var(--color-primary)' }}; --stat-bg: {{ bg|default:'var(--color-primary-soft)' }};">
+  <div class="stat-top">
+    <span class="stat-label">{{ label }}</span>
+    <div class="stat-icon">
+      <i data-lucide="{{ icon|default:'activity' }}"></i>
+    </div>
+  </div>
+  <div class="stat-value-row">
+    <span class="stat-value tabular-nums">{{ value }}</span>
+    {% if badge_text %}
+    <span class="status-badge {{ badge_class|default:'badge-neutral' }}">{{ badge_text }}</span>
+    {% endif %}
+  </div>
+  {% if note %}
+  <div class="stat-footer">
+    <span>{{ note }}</span>
+  </div>
+  {% endif %}
+</div>

@@ -1,0 +1,13 @@
+<div class="modal fade" id="{{ modal_id }}" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="background: var(--bg-surface); border-color: var(--border-color); border-radius: var(--radius-lg);">
+      <div class="modal-header" style="border-color: var(--border-color);">
+        <h5 class="modal-title fw-semibold">{{ modal_title }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+      </div>
+      <div class="modal-body">
+        {{ modal_body|default:"" }}
+      </div>
+    </div>
+  </div>
+</div>
