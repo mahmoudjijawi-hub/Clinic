@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}خريطة الأسنان التفاعلية{% endblock %}
+{% block content %}
+{% include "components/breadcrumbs.html" with current_page="خريطة الأسنان" %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">خريطة الأسنان التفاعلية (FDI)</h1>
+    <p class="page-subtitle">اختر مريضاً لفتح مخطط الأسنان الدائمة واللبنية الخاص به</p>
+  </div>
+  <a href="{% url 'patients:create' %}" class="dc-btn dc-btn-primary"><i data-lucide="user-plus"></i>إضافة مريض جديد</a>
+</div>
+<div class="dc-card">
+  {% if patients %}
+    <div class="row g-3">
+      {% for p in patients %}
+      <div class="col-md-4 col-sm-6">
+        <a href="{% url 'odontogram:patient_chart' p.id %}" class="alert-row" style="display:flex;">
+          <div class="alert-row-main">
+            <div class="alert-row-icon" style="background:var(--color-primary-soft);color:var(--color-primary);"><i data-lucide="scan-line"></i></div>
+            <div>
+              <div class="alert-row-title">{{ p.full_name }}</div>
+              <div class="alert-row-desc">{{ p.patient_number }} • {{ p.phone }}</div>
+            </div>
+          </div>
+          <i data-lucide="chevron-left" style="width:16px"></i>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    {% include "components/empty_state.html" with icon="scan-line" title="لا يوجد مرضى بعد" desc="أضف مريضاً أولاً لاستخدام خريطة الأسنان التفاعلية." %}
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}الوصفات الطبية{% endblock %}
+{% block content %}
+{% include "components/breadcrumbs.html" with current_page="الوصفات الطبية" %}
+<div class="page-header"><h1 class="page-title">الوصفات الطبية</h1><a href="{% url 'clinical:prescription_create' %}" class="dc-btn dc-btn-primary"><i data-lucide="plus"></i>وصفة جديدة</a></div>
+<div class="dc-card p-0 overflow-hidden">
+  {% if prescriptions %}
+  <div class="dc-table-wrap"><table class="dc-table"><thead><tr><th>المريض</th><th>الطبيب</th><th>التشخيص</th><th>التاريخ</th><th>طباعة</th></tr></thead><tbody>
+    {% for r in prescriptions %}<tr><td class="fw-semibold">{{ r.patient.full_name }}</td><td>{{ r.doctor.full_name|default:"—" }}</td><td>{{ r.diagnosis|default:"—" }}</td><td class="tabular-nums">{{ r.created_at|date:"Y-m-d" }}</td><td><a href="{% url 'clinical:prescription_print' r.id %}" class="dc-btn dc-btn-outline dc-btn-sm">طباعة / PDF</a></td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}{% include "components/empty_state.html" with icon="pill" title="لا توجد وصفات طبية" desc="أنشئ وصفة طبية جديدة من الزر أعلاه." %}{% endif %}
+</div>
+{% endblock %}

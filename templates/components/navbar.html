@@ -4,11 +4,11 @@
       <i data-lucide="panel-right"></i>
     </button>
 
-    <div class="search-box">
+    <form class="search-box" method="get" action="{% url 'patients:list' %}">
       <i data-lucide="search" class="search-icon"></i>
-      <input type="search" id="globalSearchInput" placeholder="ابحث عن مريض، موعد، فاتورة..." aria-label="بحث شامل" />
+      <input type="search" name="q" id="globalSearchInput" placeholder="ابحث عن مريض بالاسم أو الهاتف..." aria-label="بحث شامل" />
       <span class="search-kbd">Ctrl+K</span>
-    </div>
+    </form>
   </div>
 
   <div class="navbar-left">
@@ -22,9 +22,9 @@
       <i data-lucide="moon"></i>
     </button>
 
-    <button type="button" class="icon-btn" title="الإشعارات" aria-label="الإشعارات">
+    <a href="{% url 'reports:notifications' %}" class="icon-btn" title="الإشعارات" aria-label="الإشعارات">
       <i data-lucide="bell"></i>
-    </button>
+    </a>
 
     <div class="dropdown">
       <button type="button" class="user-menu-btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">

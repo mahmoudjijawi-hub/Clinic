@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}الزيارات والجلسات{% endblock %}
+{% block content %}
+{% include "components/breadcrumbs.html" with current_page="الزيارات والجلسات" %}
+<div class="page-header">
+  <h1 class="page-title">الزيارات والجلسات السريرية</h1>
+  <a href="{% url 'treatments:visit_create' %}" class="dc-btn dc-btn-primary"><i data-lucide="plus"></i>توثيق زيارة</a>
+</div>
+<div class="dc-card p-0 overflow-hidden">
+  {% if visits %}
+  <div class="dc-table-wrap"><table class="dc-table"><thead><tr><th>المريض</th><th>الطبيب</th><th>التاريخ</th><th>السبب</th><th>التشخيص</th><th>الإجراءات</th></tr></thead><tbody>
+    {% for v in visits %}
+    <tr><td class="fw-semibold">{{ v.patient.full_name }}</td><td>{{ v.doctor.full_name|default:"—" }}</td><td class="tabular-nums">{{ v.visit_date|date:"Y-m-d H:i" }}</td><td>{{ v.reason }}</td><td>{{ v.diagnosis|default:"—" }}</td><td>{{ v.procedures|default:"—" }}</td></tr>
+    {% endfor %}
+  </tbody></table></div>
+  {% else %}{% include "components/empty_state.html" with icon="stethoscope" title="لا توجد زيارات موثقة" desc="سجّل أول زيارة سريرية من الزر أعلاه." %}{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}قائمة الانتظار{% endblock %}
+{% block content %}
+{% include "components/breadcrumbs.html" with current_page="قائمة الانتظار" %}
+<div class="page-header">
+  <div><h1 class="page-title">قائمة الانتظار اليوم</h1><p class="page-subtitle">{{ today|date:"l، j F Y" }}</p></div>
+  <a href="{% url 'appointments:create' %}" class="dc-btn dc-btn-primary"><i data-lucide="calendar-plus"></i>إضافة موعد</a>
+</div>
+<div class="dc-card p-0 overflow-hidden">
+  {% if appointments %}
+  <div class="dc-table-wrap"><table class="dc-table"><thead><tr><th>المريض</th><th>الطبيب</th><th>الموعد</th><th>الحالة</th><th>تحريك الدور</th></tr></thead><tbody>
+    {% for a in appointments %}
+    <tr>
+      <td class="fw-semibold">{{ a.patient.full_name }}</td>
+      <td>{{ a.doctor.full_name|default:"—" }}</td>
+      <td class="tabular-nums">{{ a.start_time|time:"H:i" }}</td>
+      <td><span class="status-badge badge-info">{{ a.get_status_display }}</span></td>
+      <td>
+        <div class="d-flex gap-1 flex-wrap">
+          <form method="post" action="{% url 'appointments:update_status' a.id %}">{% csrf_token %}<input type="hidden" name="status" value="WAITING" /><button class="dc-btn dc-btn-outline dc-btn-sm">وصل/انتظار</button></form>
+          <form method="post" action="{% url 'appointments:update_status' a.id %}">{% csrf_token %}<input type="hidden" name="status" value="IN_CHAIR" /><button class="dc-btn dc-btn-primary dc-btn-sm">دخول الغرفة</button></form>
+          <form method="post" action="{% url 'appointments:update_status' a.id %}">{% csrf_token %}<input type="hidden" name="status" value="COMPLETED" /><button class="dc-btn dc-btn-outline dc-btn-sm">إنهاء</button></form>
+        </div>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody></table></div>
+  {% else %}{% include "components/empty_state.html" with icon="clock-3" title="لا يوجد مرضى في قائمة الانتظار" desc="ستظهر مواعيد اليوم هنا تلقائياً." %}{% endif %}
+</div>
+{% endblock %}

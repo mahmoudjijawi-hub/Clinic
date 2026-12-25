@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}ملف المريض — {{ patient.full_name }}{% endblock %}
+{% block content %}
+{% include "components/breadcrumbs.html" with current_page=patient.full_name %}
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ patient.full_name }} <span class="status-badge badge-info ms-2">{{ patient.patient_number }}</span></h1>
+    <p class="page-subtitle">{{ patient.phone }} • {% if patient.age %}العمر: {{ patient.age }} سنة{% endif %}</p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{% url 'odontogram:patient_chart' patient.id %}" class="dc-btn dc-btn-primary"><i data-lucide="scan-line"></i>خريطة الأسنان</a>
+    <a href="{% url 'patients:edit' patient.id %}" class="dc-btn dc-btn-outline"><i data-lucide="pencil"></i>تعديل</a>
+    <button type="button" class="dc-btn dc-btn-outline" onclick="window.print()"><i data-lucide="printer"></i>طباعة</button>
+  </div>
+</div>
+
+<!-- تنبيهات طبية بارزة -->
+{% if history.active_alerts %}
+<div class="mb-4 d-flex flex-wrap gap-2">
+  {% for level, text in history.active_alerts %}
+  <span class="status-badge badge-{{ level }}" style="padding:6px 14px;font-size:13px;">{{ text }}</span>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- التبويبات -->
+<div class="d-flex gap-2 flex-wrap mb-4">
+  <a href="?tab=info" class="dc-btn dc-btn-sm {% if tab == 'info' %}dc-btn-primary{% else %}dc-btn-outline{% endif %}">المعلومات الشخصية</a>
+  <a href="?tab=medical" class="dc-btn dc-btn-sm {% if tab == 'medical' %}dc-btn-primary{% else %}dc-btn-outline{% endif %}">التاريخ الطبي</a>
+  <a href="?tab=appointments" class="dc-btn dc-btn-sm {% if tab == 'appointments' %}dc-btn-primary{% else %}dc-btn-outline{% endif %}">المواعيد ({{ appointments|length }})</a>
+  <a href="?tab=treatments" class="dc-btn dc-btn-sm {% if tab == 'treatments' %}dc-btn-primary{% else %}dc-btn-outline{% endif %}">خطط العلاج ({{ treatments|length }})</a>
+  <a href="?tab=visits" class="dc-btn dc-btn-sm {% if tab == 'visits' %}dc-btn-primary{% else %}dc-btn-outline{% endif %}">الزيارات ({{ visits|length }})</a>
+  <a href="?tab=invoices" class="dc-btn dc-btn-sm {% if tab == 'invoices' %}dc-btn-primary{% else %}dc-btn-outline{% endif %}">الفواتير ({{ invoices|length }})</a>
+  <a href="?tab=rx" class="dc-btn dc-btn-sm {% if tab == 'rx' %}dc-btn-primary{% else %}dc-btn-outline{% endif %}">الوصفات ({{ prescriptions|length }})</a>
+</div>
+
+<div class="dc-card">
+  {% if tab == 'medical' %}
+    <h2 class="dc-card-title mb-3">التاريخ الطبي والتنبيهات السريرية</h2>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="save_medical_history" />
+      <div class="row g-3 mb-3">
+        {% for field in h_form %}
+          {% if field.field.widget.input_type == 'checkbox' %}
+          <div class="col-md-3 col-6">
+            <label class="d-flex align-items-center gap-2 p-2 rounded border" style="border-color:var(--border-color)!important;cursor:pointer;">
+              {{ field }} <span>{{ field.label }}</span>
+            </label>
+          </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+      <div class="row g-3">
+        {% for field in h_form %}
+          {% if field.field.widget.input_type != 'checkbox' %}
+          <div class="col-md-6">
+            <label class="form-label">{{ field.label }}</label>
+            {{ field }}
+          </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+      <button type="submit" class="dc-btn dc-btn-primary mt-4"><i data-lucide="save"></i>حفظ التاريخ الطبي</button>
+    </form>
+  {% elif tab == 'appointments' %}
+    {% if appointments %}
+      <div class="dc-table-wrap"><table class="dc-table"><thead><tr><th>التاريخ</th><th>الوقت</th><th>الخدمة</th><th>الحالة</th></tr></thead><tbody>
+      {% for a in appointments %}<tr><td>{{ a.appointment_date }}</td><td>{{ a.start_time }} - {{ a.end_time }}</td><td>{{ a.service_name }}</td><td><span class="status-badge badge-info">{{ a.get_status_display }}</span></td></tr>{% endfor %}
+      </tbody></table></div>
+    {% else %}{% include "components/empty_state.html" with icon="calendar" title="لا توجد مواعيد" desc="يمكنك حجز موعد جديد للمريض." %}{% endif %}
+  {% elif tab == 'treatments' %}
+    {% if treatments %}
+      <div class="dc-table-wrap"><table class="dc-table"><thead><tr><th>الرقم</th><th>العنوان</th><th>الأسنان</th><th>التكلفة</th><th>التقدم</th></tr></thead><tbody>
+      {% for t in treatments %}<tr><td>{{ t.plan_number }}</td><td>{{ t.title }}</td><td>{{ t.tooth_numbers|default:"—" }}</td><td>{{ t.final_cost }}</td><td>{{ t.progress_pct }}%</td></tr>{% endfor %}
+      </tbody></table></div>
+    {% else %}{% include "components/empty_state.html" with icon="clipboard-list" title="لا توجد خطط علاج" desc="أضف خطة علاج من قسم خطط العلاج." %}{% endif %}
+  {% elif tab == 'visits' %}
+    {% if visits %}
+      <div class="dc-table-wrap"><table class="dc-table"><thead><tr><th>التاريخ</th><th>السبب</th><th>التشخيص</th><th>الإجراءات</th></tr></thead><tbody>
+      {% for v in visits %}<tr><td>{{ v.visit_date|date:"Y-m-d H:i" }}</td><td>{{ v.reason }}</td><td>{{ v.diagnosis|default:"—" }}</td><td>{{ v.procedures|default:"—" }}</td></tr>{% endfor %}
+      </tbody></table></div>
+    {% else %}{% include "components/empty_state.html" with icon="stethoscope" title="لا توجد زيارات موثقة" desc="سجل أول زيارة للمريض من قسم الزيارات." %}{% endif %}
+  {% elif tab == 'invoices' %}
+    {% if invoices %}
+      <div class="dc-table-wrap"><table class="dc-table"><thead><tr><th>الرقم</th><th>الإجمالي</th><th>المدفوع</th><th>المتبقي</th><th>الحالة</th></tr></thead><tbody>
+      {% for inv in invoices %}<tr><td><a href="{% url 'billing:invoice_detail' inv.id %}">{{ inv.invoice_number }}</a></td><td>{{ inv.total_amount }}</td><td>{{ inv.paid_amount }}</td><td>{{ inv.remaining_amount }}</td><td><span class="status-badge badge-info">{{ inv.get_status_display }}</span></td></tr>{% endfor %}
+      </tbody></table></div>
+    {% else %}{% include "components/empty_state.html" with icon="file-text" title="لا توجد فواتير" desc="أنشئ فاتورة للمريض من قسم الفواتير." %}{% endif %}
+  {% elif tab == 'rx' %}
+    {% if prescriptions %}
+      <div class="dc-table-wrap"><table class="dc-table"><thead><tr><th>التاريخ</th><th>التشخيص</th><th>الطباعة</th></tr></thead><tbody>
+      {% for r in prescriptions %}<tr><td>{{ r.created_at|date:"Y-m-d" }}</td><td>{{ r.diagnosis|default:"وصفة طبية" }}</td><td><a href="{% url 'clinical:prescription_print' r.id %}" class="dc-btn dc-btn-outline dc-btn-sm">طباعة</a></td></tr>{% endfor %}
+      </tbody></table></div>
+    {% else %}{% include "components/empty_state.html" with icon="pill" title="لا توجد وصفات" desc="أنشئ وصفة طبية من قسم الوصفات." %}{% endif %}
+  {% else %}
+    <div class="row g-3">
+      <div class="col-md-4"><span class="text-muted small d-block">رقم الهاتف</span><strong>{{ patient.phone }}</strong></div>
+      <div class="col-md-4"><span class="text-muted small d-block">واتساب</span><strong>{{ patient.whatsapp|default:"—" }}</strong></div>
+      <div class="col-md-4"><span class="text-muted small d-block">البريد الإلكتروني</span><strong>{{ patient.email|default:"—" }}</strong></div>
+      <div class="col-md-4"><span class="text-muted small d-block">الجنس</span><strong>{{ patient.get_gender_display }}</strong></div>
+      <div class="col-md-4"><span class="text-muted small d-block">تاريخ الميلاد</span><strong>{{ patient.date_of_birth|default:"—" }}</strong></div>
+      <div class="col-md-4"><span class="text-muted small d-block">المدينة / العنوان</span><strong>{{ patient.city }} {{ patient.address }}</strong></div>
+      <div class="col-md-4"><span class="text-muted small d-block">ولي الأمر</span><strong>{{ patient.guardian_name|default:"—" }} {{ patient.guardian_phone }}</strong></div>
+      <div class="col-md-4"><span class="text-muted small d-block">رقم الطوارئ</span><strong>{{ patient.emergency_phone|default:"—" }}</strong></div>
+      <div class="col-12"><span class="text-muted small d-block">ملاحظات</span><strong>{{ patient.notes|default:"لا توجد ملاحظات" }}</strong></div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

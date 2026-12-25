@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block title %}خريطة الأسنان — {{ patient.full_name }}{% endblock %}
+{% block extra_css %}
+<style>
+  .tooth-arch { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; padding:14px 6px; direction:ltr; }
+  .tooth-btn { width:48px; padding:6px 2px; border-radius:10px; border:1px solid var(--border-color); background:var(--bg-surface-muted); cursor:pointer; text-align:center; transition:transform .15s, border-color .15s; }
+  .tooth-btn:hover { transform:translateY(-3px); border-color:var(--color-primary); }
+  .tooth-btn.selected { border:2px solid var(--color-primary); box-shadow:var(--shadow-focus); }
+  .tooth-num { font-size:11px; font-weight:700; color:var(--text-secondary); margin-top:2px; display:block; }
+  .legend-chip { display:inline-flex; align-items:center; gap:6px; font-size:12px; padding:3px 10px; border-radius:99px; border:1px solid var(--border-color); background:var(--bg-surface-muted); }
+  .legend-dot { width:10px; height:10px; border-radius:50%; }
+</style>
+{% endblock %}
+{% block content %}
+{% include "components/breadcrumbs.html" with current_page="خريطة الأسنان" %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">خريطة أسنان: {{ patient.full_name }}</h1>
+    <p class="page-subtitle">نظام ترقيم FDI — اضغط على أي سن لتعديل حالته وتسجيل الأسطح والتشخيص</p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <button type="button" class="dc-btn dc-btn-outline dc-btn-sm" onclick="toggleArch('perm')">الدائمة (32)</button>
+    <button type="button" class="dc-btn dc-btn-outline dc-btn-sm" onclick="toggleArch('prim')">اللبنية (20)</button>
+    <button type="button" class="dc-btn dc-btn-outline dc-btn-sm" onclick="window.print()"><i data-lucide="printer"></i>طباعة</button>
+    <a href="{% url 'patients:detail' patient.id %}" class="dc-btn dc-btn-outline dc-btn-sm">ملف المريض</a>
+  </div>
+</div>
+
+<div class="dashboard-grid-2-1">
+  <div class="dc-card">
+    <div id="arch-perm">
+      <div class="text-center text-muted small fw-semibold mb-1">الفك العلوي — أسنان دائمة (18–28)</div>
+      <div class="tooth-arch">
+        {% for t in upper_perm %}
+        <button type="button" class="tooth-btn" data-tooth="{{ t }}" onclick="selectTooth('{{ t }}')">
+          <svg width="34" height="38" viewBox="0 0 36 42"><path id="svg-{{ t }}" d="M18 3 C10 3 6 9 7 16 C8 22 10 27 11 36 C12 39 15 39 16 33 L18 26 L20 33 C21 39 24 39 25 36 C26 27 28 22 29 16 C30 9 26 3 18 3 Z" fill="#E2E8F0" stroke="#475569" stroke-width="1.6"/></svg>
+          <span class="tooth-num">{{ t }}</span>
+        </button>
+        {% endfor %}
+      </div>
+      <hr style="border-color:var(--border-color);margin:8px 0;" />
+      <div class="tooth-arch">
+        {% for t in lower_perm %}
+        <button type="button" class="tooth-btn" data-tooth="{{ t }}" onclick="selectTooth('{{ t }}')">
+          <svg width="34" height="38" viewBox="0 0 36 42"><path id="svg-{{ t }}" d="M18 39 C10 39 6 33 7 26 C8 20 10 15 11 6 C12 3 15 3 16 9 L18 16 L20 9 C21 3 24 3 25 6 C26 15 28 20 29 26 C30 33 26 39 18 39 Z" fill="#E2E8F0" stroke="#475569" stroke-width="1.6"/></svg>
+          <span class="tooth-num">{{ t }}</span>
+        </button>
+        {% endfor %}
+      </div>
+      <div class="text-center text-muted small fw-semibold mt-1">الفك السفلي — أسنان دائمة (48–38)</div>
+    </div>
+
+    <div id="arch-prim" style="display:none;">
+      <div class="text-center text-muted small fw-semibold mb-1">الفك العلوي — أسنان لبنية (55–65)</div>
+      <div class="tooth-arch">
+        {% for t in upper_prim %}
+        <button type="button" class="tooth-btn" data-tooth="{{ t }}" onclick="selectTooth('{{ t }}')">
+          <svg width="34" height="38" viewBox="0 0 36 42"><path id="svg-{{ t }}" d="M18 5 C11 5 8 10 9 17 C10 23 12 28 13 35 C14 38 16 38 17 32 L18 26 L19 32 C20 38 22 38 23 35 C24 28 26 23 27 17 C28 10 25 5 18 5 Z" fill="#E2E8F0" stroke="#475569" stroke-width="1.6"/></svg>
+          <span class="tooth-num">{{ t }}</span>
+        </button>
+        {% endfor %}
+      </div>
+      <hr style="border-color:var(--border-color);margin:8px 0;" />
+      <div class="tooth-arch">
+        {% for t in lower_prim %}
+        <button type="button" class="tooth-btn" data-tooth="{{ t }}" onclick="selectTooth('{{ t }}')">
+          <svg width="34" height="38" viewBox="0 0 36 42"><path id="svg-{{ t }}" d="M18 37 C11 37 8 32 9 25 C10 19 12 14 13 7 C14 4 16 4 17 10 L18 16 L19 10 C20 4 22 4 23 7 C24 14 26 19 27 25 C28 32 25 37 18 37 Z" fill="#E2E8F0" stroke="#475569" stroke-width="1.6"/></svg>
+          <span class="tooth-num">{{ t }}</span>
+        </button>
+        {% endfor %}
+      </div>
+      <div class="text-center text-muted small fw-semibold mt-1">الفك السفلي — أسنان لبنية (85–75)</div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mt-4 pt-3 border-top" style="border-color:var(--border-color)!important;">
+      {% for item in legend %}
+      <span class="legend-chip"><span class="legend-dot" style="background:{{ item.color }};"></span>{{ item.label }}</span>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- لوحة تعديل السن المحدد -->
+  <div class="dc-card">
+    <h2 class="dc-card-title mb-3">بيانات السن <span id="selectedToothLabel" class="text-primary">—</span></h2>
+    <div id="toothPanelEmpty" class="text-muted small py-4 text-center">اضغط على أي سن في المخطط لعرض أو تعديل حالته.</div>
+    <form id="toothForm" style="display:none;" onsubmit="saveTooth(event)">
+      <input type="hidden" id="toothNumberInput" />
+      <div class="mb-3">
+        <label class="form-label">حالة السن</label>
+        <select id="toothStatusInput" class="form-control-dc">
+          {% for code, label in statuses %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">الأسطح المعنية</label>
+        <div class="d-flex flex-wrap gap-2 small">
+          {% for s in "Mesial,Distal,Buccal,Lingual,Palatal,Occlusal,Incisal".split(",") %}
+          <label class="legend-chip" style="cursor:pointer;"><input type="checkbox" class="surface-cb" value="{{ s }}" /> {{ s }}</label>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">التشخيص</label>
+        <textarea id="toothDiagInput" class="form-control-dc" rows="2" style="height:auto;padding:10px;"></textarea>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">ملاحظات الطبيب</label>
+        <textarea id="toothNotesInput" class="form-control-dc" rows="2" style="height:auto;padding:10px;"></textarea>
+      </div>
+      <button type="submit" class="dc-btn dc-btn-primary w-100"><i data-lucide="save"></i>حفظ حالة السن</button>
+    </form>
+  </div>
+</div>
+
+<!-- سجل تاريخ الأسنان -->
+<div class="dc-card mt-4 p-0 overflow-hidden">
+  <div class="p-4 border-bottom" style="border-color:var(--border-color)!important;">
+    <h2 class="dc-card-title">سجل التعديلات التاريخي للأسنان (لا يُفقد أي سجل سابق)</h2>
+  </div>
+  {% if history %}
+  <div class="dc-table-wrap"><table class="dc-table"><thead><tr><th>السن</th><th>الحالة الجديدة</th><th>الأسطح</th><th>التشخيص</th><th>الطبيب</th><th>التاريخ</th></tr></thead><tbody>
+    {% for h in history %}
+    <tr><td class="fw-bold">{{ h.tooth_number }}</td><td><span class="status-badge badge-info">{{ h.get_new_status_display }}</span></td><td>{{ h.surfaces|default:"—" }}</td><td>{{ h.diagnosis|default:"—" }}</td><td>{{ h.doctor.full_name|default:"—" }}</td><td class="small text-muted">{{ h.created_at|date:"Y-m-d H:i" }}</td></tr>
+    {% endfor %}
+  </tbody></table></div>
+  {% else %}{% include "components/empty_state.html" with icon="history" title="لا توجد تغييرات مسجلة بعد" desc="سيظهر هنا التاريخ الكامل لكل سن عند حفظ أول حالة." %}{% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const records = {{ records_json|safe }};
+  const colors = {{ colors_json|safe }};
+  const saveUrl = "{% url 'odontogram:save_tooth' patient.id %}";
+  const csrfToken = "{{ csrf_token }}";
+
+  function paintAllTeeth() {
+    Object.entries(records).forEach(([num, rec]) => {
+      const el = document.getElementById("svg-" + num);
+      if (el) el.setAttribute("fill", rec.color || colors[rec.status] || "#E2E8F0");
+    });
+  }
+  paintAllTeeth();
+
+  function toggleArch(mode) {
+    document.getElementById("arch-perm").style.display = mode === "perm" ? "block" : "none";
+    document.getElementById("arch-prim").style.display = mode === "prim" ? "block" : "none";
+  }
+
+  function selectTooth(num) {
+    document.querySelectorAll(".tooth-btn").forEach(b => b.classList.remove("selected"));
+    const btn = document.querySelector(`.tooth-btn[data-tooth="${num}"]`);
+    if (btn) btn.classList.add("selected");
+
+    document.getElementById("selectedToothLabel").textContent = num;
+    document.getElementById("toothNumberInput").value = num;
+    document.getElementById("toothPanelEmpty").style.display = "none";
+    document.getElementById("toothForm").style.display = "block";
+
+    const rec = records[num] || { status: "HEALTHY", surfaces: "", diagnosis: "", notes: "" };
+    document.getElementById("toothStatusInput").value = rec.status;
+    document.getElementById("toothDiagInput").value = rec.diagnosis || "";
+    document.getElementById("toothNotesInput").value = rec.notes || "";
+    const activeSurfaces = (rec.surfaces || "").split(",").map(s => s.trim());
+    document.querySelectorAll(".surface-cb").forEach(cb => { cb.checked = activeSurfaces.includes(cb.value); });
+  }
+
+  async function saveTooth(e) {
+    e.preventDefault();
+    const num = document.getElementById("toothNumberInput").value;
+    const surfaces = Array.from(document.querySelectorAll(".surface-cb:checked")).map(cb => cb.value).join(", ");
+    const payload = {
+      tooth_number: num,
+      status: document.getElementById("toothStatusInput").value,
+      surfaces,
+      diagnosis: document.getElementById("toothDiagInput").value,
+      notes: document.getElementById("toothNotesInput").value,
+    };
+    const res = await fetch(saveUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    if (json.success) {
+      records[num] = json.data;
+      paintAllTeeth();
+      if (window.Swal) Swal.fire({ icon: "success", title: json.message, timer: 1600, showConfirmButton: false });
+    }
+  }
+</script>
+{% endblock %}

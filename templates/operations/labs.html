@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}المختبرات السنية{% endblock %}
+{% block content %}
+{% include "components/breadcrumbs.html" with current_page="المختبرات" %}
+<div class="page-header"><h1 class="page-title">طلبات المختبرات السنية</h1></div>
+<div class="dc-card mb-4">
+  <form method="post" class="row g-3 align-items-end">{% csrf_token %}
+    <div class="col-md-2"><label class="form-label">اسم المختبر</label><input name="lab_name" class="form-control-dc" required/></div>
+    <div class="col-md-2"><label class="form-label">المريض</label><select name="patient" class="form-control-dc" required>{% for p in patients %}<option value="{{ p.id }}">{{ p.full_name }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><label class="form-label">نوع العمل</label><input name="work_type" class="form-control-dc" required placeholder="تاج زيركون"/></div>
+    <div class="col-md-1"><label class="form-label">السن</label><input name="tooth_number" class="form-control-dc" placeholder="16"/></div>
+    <div class="col-md-2"><label class="form-label">التكلفة</label><input type="number" step="0.01" name="cost" class="form-control-dc" value="0"/></div>
+    <div class="col-md-2"><label class="form-label">التسليم المتوقع</label><input type="date" name="due_date" class="form-control-dc"/></div>
+    <div class="col-md-1"><button type="submit" class="dc-btn dc-btn-primary w-100">+</button></div>
+  </form>
+</div>
+<div class="dc-card p-0 overflow-hidden">
+  {% if orders %}
+  <div class="dc-table-wrap"><table class="dc-table"><thead><tr><th>المختبر</th><th>المريض</th><th>العمل</th><th>السن</th><th>التسليم</th><th>الحالة</th></tr></thead><tbody>
+    {% for o in orders %}<tr><td class="fw-semibold">{{ o.lab_name }}</td><td>{{ o.patient.full_name }}</td><td>{{ o.work_type }}</td><td>{{ o.tooth_number|default:"—" }}</td><td class="tabular-nums">{{ o.due_date|default:"—" }} {% if o.is_overdue %}<span class="status-badge badge-danger">متأخر</span>{% endif %}</td><td><span class="status-badge badge-info">{{ o.get_status_display }}</span></td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}{% include "components/empty_state.html" with icon="flask-conical" title="لا توجد طلبات مختبر" desc="أضف أول طلب مختبر أعلاه." %}{% endif %}
+</div>
+{% endblock %}

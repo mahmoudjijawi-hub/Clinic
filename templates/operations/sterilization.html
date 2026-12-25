@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}التعقيم ومكافحة العدوى{% endblock %}
+{% block content %}
+{% include "components/breadcrumbs.html" with current_page="التعقيم" %}
+<div class="page-header"><h1 class="page-title">التعقيم ومكافحة العدوى</h1></div>
+<div class="dc-card mb-4">
+  <form method="post" class="row g-3 align-items-end">{% csrf_token %}
+    <div class="col-md-2"><label class="form-label">رقم الدورة</label><input name="cycle_number" class="form-control-dc" required placeholder="CYC-01"/></div>
+    <div class="col-md-3"><label class="form-label">جهاز التعقيم</label><input name="device_name" class="form-control-dc" required placeholder="Autoclave 1"/></div>
+    <div class="col-md-3"><label class="form-label">نتيجة المؤشر</label><input name="indicator_result" class="form-control-dc" value="ناجح (PASS)"/></div>
+    <div class="col-md-2"><label class="d-flex gap-2 align-items-center"><input type="checkbox" name="room_cleaned" checked/> تنظيف الغرفة</label></div>
+    <div class="col-md-2"><button type="submit" class="dc-btn dc-btn-primary w-100">توثيق</button></div>
+  </form>
+</div>
+<div class="dc-card p-0 overflow-hidden">
+  {% if cycles %}
+  <div class="dc-table-wrap"><table class="dc-table"><thead><tr><th>رقم الدورة</th><th>الجهاز</th><th>المؤشر</th><th>تنظيف الغرفة</th><th>التاريخ</th></tr></thead><tbody>
+    {% for c in cycles %}<tr><td class="fw-semibold">{{ c.cycle_number }}</td><td>{{ c.device_name }}</td><td><span class="status-badge badge-success">{{ c.indicator_result }}</span></td><td>{% if c.room_cleaned %}نعم{% else %}لا{% endif %}</td><td class="tabular-nums">{{ c.cycle_date|date:"Y-m-d H:i" }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}{% include "components/empty_state.html" with icon="shield-check" title="لا توجد دورات تعقيم موثقة" desc="وثّق أول دورة تعقيم أعلاه." %}{% endif %}
+</div>
+{% endblock %}

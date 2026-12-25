@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}الكراسي والأجهزة{% endblock %}
+{% block content %}
+{% include "components/breadcrumbs.html" with current_page="الكراسي والأجهزة" %}
+<div class="page-header"><h1 class="page-title">الكراسي والأجهزة الطبية</h1></div>
+<div class="dc-card mb-4">
+  <form method="post" class="row g-3 align-items-end">{% csrf_token %}
+    <div class="col-md-3"><label class="form-label">الاسم</label><input name="name" class="form-control-dc" required placeholder="كرسي رقم 1"/></div>
+    <div class="col-md-2"><label class="form-label">النوع</label><select name="kind" class="form-control-dc"><option value="CHAIR">كرسي أسنان</option><option value="DEVICE">جهاز طبي</option></select></div>
+    <div class="col-md-2"><label class="form-label">الموقع</label><input name="location" class="form-control-dc" placeholder="الغرفة 1"/></div>
+    <div class="col-md-2"><label class="form-label">الصيانة القادمة</label><input type="date" name="next_maintenance" class="form-control-dc"/></div>
+    <div class="col-md-2"><label class="form-label">الحالة</label><select name="status" class="form-control-dc"><option value="ACTIVE">يعمل</option><option value="MAINTENANCE">صيانة</option></select></div>
+    <div class="col-md-1"><button type="submit" class="dc-btn dc-btn-primary w-100">+</button></div>
+  </form>
+</div>
+<div class="dc-card p-0 overflow-hidden">
+  {% if items %}
+  <div class="dc-table-wrap"><table class="dc-table"><thead><tr><th>الاسم</th><th>النوع</th><th>الموقع</th><th>الصيانة القادمة</th><th>الحالة</th></tr></thead><tbody>
+    {% for i in items %}<tr><td class="fw-semibold">{{ i.name }}</td><td>{{ i.get_kind_display }}</td><td>{{ i.location|default:"—" }}</td><td class="tabular-nums">{{ i.next_maintenance|default:"—" }}</td><td><span class="status-badge {% if i.status == 'ACTIVE' %}badge-success{% else %}badge-warning{% endif %}">{{ i.get_status_display }}</span></td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}{% include "components/empty_state.html" with icon="armchair" title="لا توجد كراسي أو أجهزة مسجلة" desc="أضف أول كرسي أو جهاز طبي أعلاه." %}{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}خطط العلاج{% endblock %}
+{% block content %}
+{% include "components/breadcrumbs.html" with current_page="خطط العلاج" %}
+<div class="page-header">
+  <h1 class="page-title">خطط العلاج</h1>
+  <a href="{% url 'treatments:create' %}" class="dc-btn dc-btn-primary"><i data-lucide="clipboard-plus"></i>إنشاء خطة علاج</a>
+</div>
+<div class="dc-card p-0 overflow-hidden">
+  {% if plans %}
+  <div class="dc-table-wrap"><table class="dc-table"><thead><tr><th>الرقم</th><th>المريض</th><th>العنوان</th><th>الأسنان</th><th>التكلفة النهائية</th><th>الجلسات</th><th>الحالة</th><th>تحديث</th></tr></thead><tbody>
+    {% for p in plans %}
+    <tr>
+      <td class="fw-semibold text-primary">{{ p.plan_number }}</td>
+      <td>{{ p.patient.full_name }}</td>
+      <td>{{ p.title }}</td>
+      <td>{{ p.tooth_numbers|default:"—" }}</td>
+      <td class="tabular-nums">{{ p.final_cost }}</td>
+      <td class="tabular-nums">{{ p.completed_sessions }}/{{ p.total_sessions }} ({{ p.progress_pct }}%)</td>
+      <td><span class="status-badge badge-info">{{ p.get_status_display }}</span></td>
+      <td><form method="post" action="{% url 'treatments:update_status' p.id %}">{% csrf_token %}<input type="hidden" name="increment_session" value="1"/><button class="dc-btn dc-btn-outline dc-btn-sm">+ جلسة</button></form></td>
+    </tr>
+    {% endfor %}
+  </tbody></table></div>
+  {% else %}{% include "components/empty_state.html" with icon="clipboard-list" title="لا توجد خطط علاج" desc="ابدأ بإنشاء أول خطة علاج." %}{% endif %}
+</div>
+{% endblock %}

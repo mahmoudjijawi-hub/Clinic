@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}المصاريف{% endblock %}
+{% block content %}
+{% include "components/breadcrumbs.html" with current_page="المصاريف" %}
+<div class="page-header"><div><h1 class="page-title">المصاريف</h1><p class="page-subtitle">إجمالي المصاريف: <strong class="tabular-nums">{{ total_expenses }}</strong></p></div><a href="{% url 'billing:expense_create' %}" class="dc-btn dc-btn-primary"><i data-lucide="plus"></i>إضافة مصروف</a></div>
+<div class="dc-card p-0 overflow-hidden">
+  {% if expenses %}
+  <div class="dc-table-wrap"><table class="dc-table"><thead><tr><th>التاريخ</th><th>التصنيف</th><th>البيان</th><th>المبلغ</th><th>طريقة الدفع</th></tr></thead><tbody>
+    {% for e in expenses %}<tr><td class="tabular-nums">{{ e.expense_date }}</td><td><span class="status-badge badge-warning">{{ e.get_category_display }}</span></td><td class="fw-semibold">{{ e.title }}</td><td class="tabular-nums fw-bold">{{ e.amount }}</td><td>{{ e.payment_method }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}{% include "components/empty_state.html" with icon="wallet" title="لا توجد مصاريف مسجلة" desc="أضف أول مصروف للعيادة." %}{% endif %}
+</div>
+{% endblock %}

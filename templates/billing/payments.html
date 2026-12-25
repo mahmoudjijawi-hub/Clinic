@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}المدفوعات{% endblock %}
+{% block content %}
+{% include "components/breadcrumbs.html" with current_page="المدفوعات" %}
+<div class="page-header"><div><h1 class="page-title">المدفوعات</h1><p class="page-subtitle">إجمالي المقبوضات: <strong class="tabular-nums">{{ total_paid }}</strong></p></div><a href="{% url 'billing:payment_create' %}" class="dc-btn dc-btn-primary"><i data-lucide="banknote"></i>تسجيل دفعة</a></div>
+<div class="dc-card p-0 overflow-hidden">
+  {% if payments %}
+  <div class="dc-table-wrap"><table class="dc-table"><thead><tr><th>التاريخ</th><th>الفاتورة</th><th>المريض</th><th>المبلغ</th><th>الطريقة</th></tr></thead><tbody>
+    {% for p in payments %}<tr><td class="tabular-nums">{{ p.payment_date }}</td><td><a href="{% url 'billing:invoice_detail' p.invoice.id %}">{{ p.invoice.invoice_number }}</a></td><td>{{ p.patient.full_name }}</td><td class="tabular-nums fw-bold">{{ p.amount }}</td><td>{{ p.get_payment_method_display }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}{% include "components/empty_state.html" with icon="credit-card" title="لا توجد مدفوعات" desc="سجّل أول دفعة من الزر أعلاه." %}{% endif %}
+</div>
+{% endblock %}

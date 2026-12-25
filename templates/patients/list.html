@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}المرضى{% endblock %}
+{% block content %}
+{% include "components/breadcrumbs.html" with current_page="المرضى" %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">إدارة المرضى</h1>
+    <p class="page-subtitle">إجمالي المرضى المسجلين: <strong class="tabular-nums">{{ total_count }}</strong></p>
+  </div>
+  <a href="{% url 'patients:create' %}" class="dc-btn dc-btn-primary"><i data-lucide="user-plus"></i>إضافة مريض</a>
+</div>
+
+<div class="dc-card mb-4">
+  <form method="get" class="row g-3 align-items-end">
+    <div class="col-md-7">
+      <label class="form-label">بحث بالاسم أو الهاتف أو رقم المريض</label>
+      <input type="text" name="q" value="{{ q }}" class="form-control-dc" placeholder="ابحث هنا..." />
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">الحالة</label>
+      <select name="status" class="form-control-dc">
+        <option value="">الكل</option>
+        <option value="ACTIVE" {% if selected_status == 'ACTIVE' %}selected{% endif %}>نشط</option>
+        <option value="ARCHIVED" {% if selected_status == 'ARCHIVED' %}selected{% endif %}>مؤرشف</option>
+      </select>
+    </div>
+    <div class="col-md-2"><button type="submit" class="dc-btn dc-btn-primary w-100">بحث</button></div>
+  </form>
+</div>
+
+<div class="dc-card p-0 overflow-hidden">
+  {% if page_obj.object_list %}
+  <div class="dc-table-wrap">
+    <table class="dc-table">
+      <thead><tr><th>رقم المريض</th><th>الاسم الكامل</th><th>الهاتف</th><th>العمر</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+      <tbody>
+        {% for p in page_obj %}
+        <tr>
+          <td class="tabular-nums fw-semibold text-primary">{{ p.patient_number }}</td>
+          <td><a href="{% url 'patients:detail' p.id %}" class="fw-semibold">{{ p.full_name }}</a></td>
+          <td class="tabular-nums">{{ p.phone }}</td>
+          <td class="tabular-nums">{{ p.age|default:"—" }}</td>
+          <td><span class="status-badge {% if p.status == 'ACTIVE' %}badge-success{% else %}badge-neutral{% endif %}">{{ p.get_status_display }}</span></td>
+          <td>
+            <div class="d-flex gap-2">
+              <a href="{% url 'patients:detail' p.id %}" class="dc-btn dc-btn-outline dc-btn-sm">الملف</a>
+              <a href="{% url 'odontogram:patient_chart' p.id %}" class="dc-btn dc-btn-outline dc-btn-sm">الأسنان</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="p-3">{% include "components/pagination.html" %}</div>
+  {% else %}
+    {% include "components/empty_state.html" with icon="users" title="لا يوجد مرضى مسجلون" desc="ابدأ بإضافة أول مريض إلى عيادتك." %}
+  {% endif %}
+</div>
+{% endblock %}

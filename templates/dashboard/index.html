@@ -20,7 +20,7 @@
       <i data-lucide="printer"></i>
       طباعة الملخص
     </button>
-    <a href="#" class="dc-btn dc-btn-primary">
+    <a href="{% url 'appointments:create' %}" class="dc-btn dc-btn-primary">
       <i data-lucide="calendar-plus"></i>
       حجز موعد جديد
     </a>
@@ -29,27 +29,27 @@
 
 <!-- إجراءات سريعة (مستوحاة من denpro) -->
 <section class="quick-actions-grid" aria-label="إجراءات سريعة">
-  <a href="#" class="qa-card" style="--qa-bg: var(--qa-blue-bg); --qa-fg: var(--qa-blue-fg);">
+  <a href="{% url 'patients:create' %}" class="qa-card" style="--qa-bg: var(--qa-blue-bg); --qa-fg: var(--qa-blue-fg);">
     <span class="qa-icon"><i data-lucide="user-plus"></i></span>
     <span>إضافة مريض</span>
   </a>
-  <a href="#" class="qa-card" style="--qa-bg: var(--qa-purple-bg); --qa-fg: var(--qa-purple-fg);">
+  <a href="{% url 'appointments:create' %}" class="qa-card" style="--qa-bg: var(--qa-purple-bg); --qa-fg: var(--qa-purple-fg);">
     <span class="qa-icon"><i data-lucide="calendar-plus"></i></span>
     <span>حجز موعد</span>
   </a>
-  <a href="#" class="qa-card" style="--qa-bg: var(--qa-teal-bg); --qa-fg: var(--qa-teal-fg);">
+  <a href="{% url 'treatments:create' %}" class="qa-card" style="--qa-bg: var(--qa-teal-bg); --qa-fg: var(--qa-teal-fg);">
     <span class="qa-icon"><i data-lucide="clipboard-plus"></i></span>
     <span>خطة علاج</span>
   </a>
-  <a href="#" class="qa-card" style="--qa-bg: var(--qa-amber-bg); --qa-fg: var(--qa-amber-fg);">
+  <a href="{% url 'billing:invoice_create' %}" class="qa-card" style="--qa-bg: var(--qa-amber-bg); --qa-fg: var(--qa-amber-fg);">
     <span class="qa-icon"><i data-lucide="file-plus-2"></i></span>
     <span>إنشاء فاتورة</span>
   </a>
-  <a href="#" class="qa-card" style="--qa-bg: var(--qa-emerald-bg); --qa-fg: var(--qa-emerald-fg);">
+  <a href="{% url 'billing:payment_create' %}" class="qa-card" style="--qa-bg: var(--qa-emerald-bg); --qa-fg: var(--qa-emerald-fg);">
     <span class="qa-icon"><i data-lucide="banknote"></i></span>
     <span>تسجيل دفعة</span>
   </a>
-  <a href="#" class="qa-card" style="--qa-bg: var(--qa-rose-bg); --qa-fg: var(--qa-rose-fg);">
+  <a href="{% url 'billing:expense_create' %}" class="qa-card" style="--qa-bg: var(--qa-rose-bg); --qa-fg: var(--qa-rose-fg);">
     <span class="qa-icon"><i data-lucide="receipt"></i></span>
     <span>إضافة مصروف</span>
   </a>
@@ -58,9 +58,9 @@
 <!-- بطاقات الإحصائيات الأساسية KPI (مرتبطة ببيانات قاعدة البيانات الحقيقية) -->
 <section class="kpi-grid" aria-label="مؤشرات الأداء الرئيسية">
   {% include "components/stat_card.html" with label="إجمالي المستخدمين بالعيادة" value=stats.team_count icon="users" accent="var(--color-primary)" bg="var(--color-primary-soft)" note="بيانات فعلية من PostgreSQL" %}
-  {% include "components/stat_card.html" with label="المرضى المسجلون" value=stats.patients_count icon="heart-pulse" accent="var(--color-secondary)" bg="var(--color-secondary-soft)" note="يُفعّل في المرحلة السادسة" %}
-  {% include "components/stat_card.html" with label="مواعيد اليوم" value=stats.today_appointments icon="calendar-days" accent="var(--color-purple)" bg="var(--color-purple-soft)" note="يُفعّل في المرحلة السابعة" %}
-  {% include "components/stat_card.html" with label="الإيرادات الشهرية" value=stats.monthly_revenue icon="wallet" accent="var(--color-success)" bg="var(--color-success-soft)" note="يُفعّل في المرحلة الحادية عشرة" %}
+  {% include "components/stat_card.html" with label="المرضى المسجلون" value=stats.patients_count icon="heart-pulse" accent="var(--color-secondary)" bg="var(--color-secondary-soft)" note="من قاعدة البيانات" %}
+  {% include "components/stat_card.html" with label="مواعيد اليوم" value=stats.today_appointments icon="calendar-days" accent="var(--color-purple)" bg="var(--color-purple-soft)" note="مواعيد اليوم" %}
+  {% include "components/stat_card.html" with label="الإيرادات الشهرية" value=stats.monthly_revenue icon="wallet" accent="var(--color-success)" bg="var(--color-success-soft)" note="المدفوعات المحصلة" %}
 </section>
 
 <!-- شبكة التحليلات الرئيسية -->
@@ -92,7 +92,7 @@
         <strong class="tabular-nums">{{ stats.monthly_revenue }}</strong>
       </div>
       <div class="progress-track">
-        <div class="progress-fill" style="width: 0%; background: var(--color-info);"></div>
+        <div class="progress-fill" style="width: {{ rev_pct }}%; background: var(--color-info);"></div>
       </div>
     </div>
 
@@ -102,7 +102,7 @@
         <strong class="tabular-nums">{{ stats.monthly_expenses }}</strong>
       </div>
       <div class="progress-track">
-        <div class="progress-fill" style="width: 0%; background: var(--color-warning);"></div>
+        <div class="progress-fill" style="width: {{ exp_pct }}%; background: var(--color-warning);"></div>
       </div>
     </div>
 
@@ -129,9 +129,13 @@
         <h2 class="dc-card-title">المواعيد القادمة اليوم</h2>
         <p class="dc-card-subtitle">مرتبطة بجدول المواعيد للعيادة الحالية فقط</p>
       </div>
-      <a href="#" class="dc-btn dc-btn-outline dc-btn-sm">عرض الكل</a>
+      <a href="{% url 'appointments:list' %}" class="dc-btn dc-btn-outline dc-btn-sm">عرض الكل</a>
     </div>
-    {% include "components/empty_state.html" with icon="calendar-x-2" title="لا توجد مواعيد مسجلة اليوم" desc="ستظهر مواعيد اليوم وقائمة الانتظار فور ربط تطبيق المواعيد في المرحلة السابعة." %}
+    {% if today_appointments_list %}
+    <div class="dc-table-wrap"><table class="dc-table"><thead><tr><th>المريض</th><th>الوقت</th><th>الخدمة</th><th>الحالة</th></tr></thead><tbody>
+      {% for a in today_appointments_list %}<tr><td class="fw-semibold">{{ a.patient.full_name }}</td><td class="tabular-nums">{{ a.start_time|time:"H:i" }}</td><td>{{ a.service_name }}</td><td><span class="status-badge badge-info">{{ a.get_status_display }}</span></td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}{% include "components/empty_state.html" with icon="calendar-x-2" title="لا توجد مواعيد مسجلة اليوم" desc="اضغط حجز موعد جديد لإضافة أول موعد." %}{% endif %}
   </div>
 
   <div class="dc-card">
@@ -157,9 +161,15 @@
           {{ current_subscription.get_status_display }}
         </span>
       </div>
-      {% else %}
-      {% include "components/empty_state.html" with icon="bell-off" title="لا توجد تنبيهات نشطة" desc="العيادة جاهزة للبدء بإضافة البيانات." %}
       {% endif %}
+      <a href="{% url 'operations:inventory_list' %}" class="alert-row">
+        <div class="alert-row-main"><div class="alert-row-icon" style="background:var(--color-warning-soft);color:var(--color-warning-text);"><i data-lucide="package"></i></div><div><div class="alert-row-title">مواد منخفضة المخزون</div><div class="alert-row-desc">اضغط لمتابعة المستودع</div></div></div>
+        <span class="status-badge {% if low_stock_count %}badge-danger{% else %}badge-success{% endif %}">{{ low_stock_count }}</span>
+      </a>
+      <a href="{% url 'operations:lab_list' %}" class="alert-row">
+        <div class="alert-row-main"><div class="alert-row-icon" style="background:var(--color-danger-soft);color:var(--color-danger-text);"><i data-lucide="flask-conical"></i></div><div><div class="alert-row-title">طلبات مختبر متأخرة</div><div class="alert-row-desc">اضغط لمتابعة المختبرات</div></div></div>
+        <span class="status-badge {% if overdue_labs_count %}badge-danger{% else %}badge-success{% endif %}">{{ overdue_labs_count }}</span>
+      </a>
     </div>
   </div>
 </section>

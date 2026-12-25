@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}مركز الإشعارات{% endblock %}
+{% block content %}
+{% include "components/breadcrumbs.html" with current_page="الإشعارات" %}
+<div class="page-header"><h1 class="page-title">مركز الإشعارات والتنبيهات</h1></div>
+<div class="dc-card">
+  {% if alerts %}
+  <div class="alert-list">
+    {% for level, icon, title, desc in alerts %}
+    <div class="alert-row">
+      <div class="alert-row-main">
+        <div class="alert-row-icon" style="background:var(--color-{{ level }}-soft);color:var(--color-{{ level }}-text);"><i data-lucide="{{ icon }}"></i></div>
+        <div><div class="alert-row-title">{{ title }}</div><div class="alert-row-desc">{{ desc }}</div></div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}{% include "components/empty_state.html" with icon="bell" title="لا توجد تنبيهات حالياً" desc="كل أمور العيادة مستقرة." %}{% endif %}
+</div>
+{% endblock %}

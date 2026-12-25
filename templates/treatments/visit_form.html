@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}توثيق زيارة جديدة{% endblock %}
+{% block content %}
+{% include "components/breadcrumbs.html" with current_page="توثيق زيارة" %}
+<div class="page-header"><h1 class="page-title">توثيق زيارة / جلسة علاجية</h1><a href="{% url 'treatments:visit_list' %}" class="dc-btn dc-btn-outline">رجوع</a></div>
+<div class="dc-card" style="max-width:780px;">
+  <form method="post">{% csrf_token %}
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-label">المريض</label><select name="patient" class="form-control-dc" required>{% for p in patients %}<option value="{{ p.id }}">{{ p.full_name }}</option>{% endfor %}</select></div>
+      <div class="col-md-6"><label class="form-label">الطبيب</label><select name="doctor" class="form-control-dc">{% for d in doctors %}<option value="{{ d.id }}">{{ d.full_name }}</option>{% endfor %}</select></div>
+      <div class="col-md-6"><label class="form-label">سبب الزيارة</label><input name="reason" class="form-control-dc" required/></div>
+      <div class="col-md-6"><label class="form-label">الأسنان المعنية</label><input name="teeth_involved" class="form-control-dc"/></div>
+      <div class="col-md-6"><label class="form-label">الشكوى الرئيسية</label><textarea name="chief_complaint" class="form-control-dc" rows="2" style="height:auto;padding:10px;"></textarea></div>
+      <div class="col-md-6"><label class="form-label">التشخيص</label><textarea name="diagnosis" class="form-control-dc" rows="2" style="height:auto;padding:10px;"></textarea></div>
+      <div class="col-12"><label class="form-label">الإجراءات المنفذة</label><textarea name="procedures" class="form-control-dc" rows="2" style="height:auto;padding:10px;"></textarea></div>
+      <div class="col-12"><label class="form-label">تعليمات ما بعد العلاج</label><textarea name="post_op_instructions" class="form-control-dc" rows="2" style="height:auto;padding:10px;"></textarea></div>
+    </div>
+    <button type="submit" class="dc-btn dc-btn-primary mt-4"><i data-lucide="save"></i>حفظ الزيارة</button>
+  </form>
+</div>
+{% endblock %}

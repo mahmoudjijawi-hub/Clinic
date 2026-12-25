@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}المخزون{% endblock %}
+{% block content %}
+{% include "components/breadcrumbs.html" with current_page="المخزون" %}
+<div class="page-header"><h1 class="page-title">إدارة المخزون الطبي</h1></div>
+<div class="dc-card mb-4">
+  <form method="post" class="row g-3 align-items-end">{% csrf_token %}
+    <input type="hidden" name="action" value="create"/>
+    <div class="col-md-3"><label class="form-label">اسم المادة</label><input name="name" class="form-control-dc" required/></div>
+    <div class="col-md-2"><label class="form-label">الكمية</label><input type="number" name="quantity" class="form-control-dc" value="10"/></div>
+    <div class="col-md-2"><label class="form-label">الوحدة</label><input name="unit" class="form-control-dc" value="علبة"/></div>
+    <div class="col-md-2"><label class="form-label">الحد الأدنى</label><input type="number" name="min_quantity" class="form-control-dc" value="5"/></div>
+    <div class="col-md-2"><label class="form-label">انتهاء الصلاحية</label><input type="date" name="expiry_date" class="form-control-dc"/></div>
+    <div class="col-md-1"><button type="submit" class="dc-btn dc-btn-primary w-100">+</button></div>
+  </form>
+</div>
+<div class="dc-card p-0 overflow-hidden">
+  {% if items %}
+  <div class="dc-table-wrap"><table class="dc-table"><thead><tr><th>المادة</th><th>الكمية</th><th>الحد الأدنى</th><th>الصلاحية</th><th>الحالة</th><th>حركة</th></tr></thead><tbody>
+    {% for it in items %}
+    <tr>
+      <td class="fw-semibold">{{ it.name }}</td>
+      <td class="tabular-nums">{{ it.quantity }} {{ it.unit }}</td>
+      <td class="tabular-nums">{{ it.min_quantity }}</td>
+      <td class="tabular-nums">{{ it.expiry_date|default:"—" }}</td>
+      <td>{% if it.is_low_stock %}<span class="status-badge badge-danger">منخفض</span>{% else %}<span class="status-badge badge-success">متوفر</span>{% endif %}</td>
+      <td>
+        <form method="post" class="d-flex gap-1">{% csrf_token %}<input type="hidden" name="action" value="movement"/><input type="hidden" name="item_id" value="{{ it.id }}"/>
+          <select name="movement_type" class="form-control-dc" style="height:32px;width:90px;"><option value="IN">توريد</option><option value="OUT">استهلاك</option></select>
+          <input type="number" name="quantity" class="form-control-dc" style="height:32px;width:65px;" value="1" min="1"/>
+          <button class="dc-btn dc-btn-outline dc-btn-sm">تنفيذ</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody></table></div>
+  {% else %}{% include "components/empty_state.html" with icon="package" title="المخزون فارغ" desc="أضف أول مادة طبية أعلاه." %}{% endif %}
+</div>
+{% endblock %}

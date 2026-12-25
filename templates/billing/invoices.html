@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}الفواتير{% endblock %}
+{% block content %}
+{% include "components/breadcrumbs.html" with current_page="الفواتير" %}
+<div class="page-header"><h1 class="page-title">الفواتير</h1><a href="{% url 'billing:invoice_create' %}" class="dc-btn dc-btn-primary"><i data-lucide="file-plus-2"></i>إنشاء فاتورة</a></div>
+<div class="kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+  {% include "components/stat_card.html" with label="إجمالي الفواتير" value=total_amount icon="file-text" %}
+  {% include "components/stat_card.html" with label="المحصل" value=paid_amount icon="check-circle" accent="var(--color-success)" bg="var(--color-success-soft)" %}
+  {% include "components/stat_card.html" with label="المتبقي" value=remaining_amount icon="alert-circle" accent="var(--color-warning)" bg="var(--color-warning-soft)" %}
+</div>
+<div class="dc-card p-0 overflow-hidden">
+  {% if invoices %}
+  <div class="dc-table-wrap"><table class="dc-table"><thead><tr><th>الرقم</th><th>المريض</th><th>التاريخ</th><th>الإجمالي</th><th>المدفوع</th><th>المتبقي</th><th>الحالة</th><th>عرض</th></tr></thead><tbody>
+    {% for inv in invoices %}
+    <tr><td class="fw-semibold text-primary">{{ inv.invoice_number }}</td><td>{{ inv.patient.full_name }}</td><td class="tabular-nums">{{ inv.issue_date }}</td><td class="tabular-nums">{{ inv.total_amount }}</td><td class="tabular-nums">{{ inv.paid_amount }}</td><td class="tabular-nums">{{ inv.remaining_amount }}</td><td><span class="status-badge badge-info">{{ inv.get_status_display }}</span></td><td><a href="{% url 'billing:invoice_detail' inv.id %}" class="dc-btn dc-btn-outline dc-btn-sm">التفاصيل</a></td></tr>
+    {% endfor %}
+  </tbody></table></div>
+  {% else %}{% include "components/empty_state.html" with icon="file-text" title="لا توجد فواتير" desc="أنشئ أول فاتورة من الزر أعلاه." %}{% endif %}
+</div>
+{% endblock %}

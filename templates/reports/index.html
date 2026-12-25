@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}التقارير والإحصائيات{% endblock %}
+{% block content %}
+{% include "components/breadcrumbs.html" with current_page="التقارير" %}
+<div class="page-header">
+  <h1 class="page-title">التقارير والإحصائيات</h1>
+  <div class="d-flex gap-2">
+    <a href="{% url 'reports:export_invoices' %}" class="dc-btn dc-btn-primary"><i data-lucide="download"></i>تصدير الفواتير Excel/CSV</a>
+    <button type="button" class="dc-btn dc-btn-outline" onclick="window.print()"><i data-lucide="printer"></i>طباعة</button>
+  </div>
+</div>
+<div class="kpi-grid">
+  {% include "components/stat_card.html" with label="إجمالي المرضى" value=patients_count icon="users" %}
+  {% include "components/stat_card.html" with label="إجمالي المواعيد" value=appointments_count icon="calendar-days" accent="var(--color-purple)" bg="var(--color-purple-soft)" %}
+  {% include "components/stat_card.html" with label="المقبوضات" value=total_collected icon="banknote" accent="var(--color-success)" bg="var(--color-success-soft)" %}
+  {% include "components/stat_card.html" with label="الديون المتبقية" value=debts icon="alert-circle" accent="var(--color-danger)" bg="var(--color-danger-soft)" %}
+</div>
+<div class="dc-card">
+  <h2 class="dc-card-title mb-3">الملخص المالي</h2>
+  <div class="alert-list">
+    <div class="alert-row"><span>إجمالي الفواتير الصادرة</span><strong class="tabular-nums">{{ total_invoiced }}</strong></div>
+    <div class="alert-row"><span>إجمالي المصاريف</span><strong class="tabular-nums">{{ total_expenses }}</strong></div>
+    <div class="alert-row"><span>صافي الربح (المقبوضات − المصاريف)</span><strong class="tabular-nums text-success">{{ net_profit }}</strong></div>
+  </div>
+</div>
+{% endblock %}

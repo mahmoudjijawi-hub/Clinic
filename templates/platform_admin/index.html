@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}لوحة صاحب المنصة Super Admin{% endblock %}
+{% block content %}
+{% include "components/breadcrumbs.html" with current_page="لوحة صاحب المنصة" %}
+<div class="page-header"><h1 class="page-title">لوحة صاحب المنصة (Super Admin)</h1></div>
+<div class="kpi-grid">
+  {% include "components/stat_card.html" with label="إجمالي العيادات" value=clinics_total icon="building-2" %}
+  {% include "components/stat_card.html" with label="العيادات النشطة" value=clinics_active icon="check-circle" accent="var(--color-success)" bg="var(--color-success-soft)" %}
+  {% include "components/stat_card.html" with label="إجمالي المستخدمين" value=users_total icon="users" accent="var(--color-purple)" bg="var(--color-purple-soft)" %}
+  {% include "components/stat_card.html" with label="إيرادات الاشتراكات" value=total_sub_revenue icon="crown" accent="var(--color-warning)" bg="var(--color-warning-soft)" %}
+</div>
+<div class="dc-card p-0 overflow-hidden">
+  <div class="p-4 border-bottom" style="border-color:var(--border-color)!important;"><h2 class="dc-card-title">العيادات المشتركة (بدون أي بيانات طبية للمرضى)</h2></div>
+  <div class="dc-table-wrap"><table class="dc-table"><thead><tr><th>العيادة</th><th>الهاتف</th><th>الدولة / المدينة</th><th>العملة</th><th>الحالة</th></tr></thead><tbody>
+    {% for c in clinics %}<tr><td class="fw-semibold">{{ c.clinic_name }}</td><td>{{ c.phone }}</td><td>{{ c.country }} / {{ c.city }}</td><td>{{ c.currency }}</td><td><span class="status-badge {% if c.status == 'ACTIVE' %}badge-success{% else %}badge-warning{% endif %}">{{ c.get_status_display }}</span></td></tr>{% endfor %}
+  </tbody></table></div>
+</div>
+{% endblock %}
